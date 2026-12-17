@@ -6,6 +6,9 @@ import { createInstrumentSelector } from './instrument-selector.js';
 import { INSTRUMENTS } from './instruments/registry.js';
 import { createController } from './controllers/index.js';
 import { getAudio } from './audio.js';
+import { lockGestures } from './lock-gestures.js';
+
+lockGestures();
 
 const stage = document.getElementById('stage');
 const video = document.getElementById('video');

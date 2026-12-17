@@ -14,6 +14,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Paso 4: acorde según los dedos de la mano izquierda (probado en iPhone)
 - [x] Arquitectura de instrumentos: selector, instrumentos y tipos de control intercambiables (pendiente de probar en iPhone)
 - [x] Paso 5: rasgueo con la mano derecha, con fuerza y velocidad según el gesto (pendiente de probar en iPhone)
+- [x] Pantalla fija: sin scroll, rebote, zoom ni pellizco (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -68,6 +69,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas |
 | `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
 | `js/chord-buttons.js` | Botones de acorde de apoyo |
+| `js/lock-gestures.js` | Bloquea scroll, rebote, zoom, pellizco, doble toque y menú de pulsación larga |
 | `js/audio.js` | Crea y reactiva el motor de audio; limitador para que no sature |
 | `js/pluck.js` | Una cuerda pulsada de nailon (Karplus-Strong), afinada exacta |
 | `js/strum.js` | Rasgueo de varias cuerdas, hacia abajo o hacia arriba |
@@ -82,6 +84,13 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 ## Rasgueo
 
 `strum-detector.js` sigue la altura del centro de la palma (punto 9). Dispara cuando la velocidad vertical supera 1,1 pantallas por segundo, y no vuelve a disparar hasta que la mano baja de 0,45 (es decir, hasta que frena o cambia de sentido). Entre dos rasgueos pasan al menos 120 ms. Si va demasiado sensible o poco, se ajustan `TH_HIGH`, `TH_LOW` y `MIN_GAP_MS` en ese fichero.
+
+## Pantalla fija: sin scroll, rebote, zoom ni pellizco
+
+- **CSS:** el `body` va con `position: fixed`, `overflow: hidden`, `overscroll-behavior: none` y `touch-action: none`; tampoco deja seleccionar texto ni muestra el menú de pulsación larga.
+- **JavaScript** (`lock-gestures.js`): cancela los eventos `gesturestart/change/end` de Safari, `touchmove`, los toques con dos dedos, `dblclick` y `contextmenu`.
+- **Viewport:** `maximum-scale=1, user-scalable=no`.
+- **Diseño:** al no haber scroll, la página es una columna que cabe en la pantalla. El vídeo (`#stage`) ocupa el espacio sobrante y el resto va debajo. El vídeo y la capa de dibujo usan `object-fit: contain` en la misma caja, así los puntos de las manos coinciden con la imagen.
 
 ## Instalar en el iPhone (PWA)
 

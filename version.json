@@ -1,5 +1,5 @@
 {
-  "version": "20261218-0005",
+  "version": "20261218-0015",
   "modules": [
     "camera.js",
     "hands.js",
@@ -14,6 +14,7 @@
     "strum-detector.js",
     "chord-buttons.js",
     "instrument-selector.js",
+    "lock-gestures.js",
     "instruments/guitar.js",
     "instruments/guitar-chords.js",
     "instruments/registry.js",

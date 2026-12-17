@@ -1,39 +1,60 @@
 html, body {
   margin: 0;
-  height: 100%;
   background: #111;
   color: #fff;
   font-family: system-ui, sans-serif;
   text-align: center;
+  overscroll-behavior: none;
 }
 
+html {
+  height: 100%;
+}
+
+/* La página queda fija a la pantalla: sin scroll, sin rebote y sin zoom */
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* El vídeo ocupa el espacio que sobra; todo lo demás va debajo */
 #stage {
   position: relative;
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
   background: #000;
 }
 
-#video {
-  display: block;
+/* Vídeo y capa de dibujo comparten caja y encaje, así los puntos de las
+   manos coinciden con la imagen */
+#video,
+#overlay {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  min-height: 120px;
+  height: 100%;
+  object-fit: contain;
   transform: scaleX(-1);
 }
 
 #overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  transform: scaleX(-1);
   pointer-events: none;
 }
 
 #instruments {
+  flex: 0 0 auto;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -68,10 +89,14 @@ html, body {
 }
 
 #status {
-  margin: 12px;
+  flex: 0 0 auto;
+  margin: 8px 12px;
 }
 
 #start {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-bottom: 8px;
   font-size: 20px;
   padding: 14px 32px;
   border: 0;
@@ -81,13 +106,14 @@ html, body {
 }
 
 #chords {
-  margin: 20px auto;
+  flex: 0 0 auto;
+  margin: 4px auto 12px;
   max-width: 640px;
   padding: 0 12px;
 }
 
 #chords p {
-  margin: 8px 0;
+  margin: 6px 0;
   opacity: 0.8;
 }
 
@@ -100,7 +126,7 @@ html, body {
 
 #chords button {
   font-size: 22px;
-  padding: 16px 24px;
+  padding: 14px 24px;
   border: 0;
   border-radius: 12px;
   background: #333;
