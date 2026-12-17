@@ -8,7 +8,8 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 
 - [x] Paso 1: base de la página y apertura de la cámara frontal (probado en iPhone)
 - [x] Paso 2: detección de manos con MediaPipe Hands y dibujo de los 21 puntos (probado en iPhone)
-- [x] Carga siempre la última versión sin tener que cerrar y abrir Safari (pendiente de probar)
+- [x] Carga siempre la última versión sin tener que cerrar y abrir Safari
+- [x] Instalable como PWA en la pantalla de inicio del iPhone (pendiente de probar)
 - [ ] Paso 3: sonido de cuerda de nailon (Web Audio, Karplus-Strong)
 - [ ] Paso 4: acordes según los dedos de la mano izquierda
 - [ ] Paso 5: rasgueo con la mano derecha
@@ -19,6 +20,8 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 | Fichero | Función |
 |---|---|
 | `index.html` | Página: vídeo, capa de dibujo, texto de estado y botón Empezar |
+| `manifest.json` | Datos de la PWA: nombre, colores, iconos, pantalla completa |
+| `icons/` | Iconos de la app (180, 192 y 512 px): guitarra naranja sobre fondo oscuro |
 | `version.json` | Versión actual y lista de módulos JS; se actualiza en cada cambio |
 | `css/style.css` | Estilos (vídeo en espejo, capa encima, botón) |
 | `js/boot.js` | Lee `version.json` sin caché y carga estilos y módulos con `?v=VERSION` |
@@ -28,6 +31,14 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 | `js/overlay.js` | Dibuja los puntos y huesos de las manos sobre el vídeo |
 | `js/main.js` | Une todo: botón Empezar, bucle de detección y estado |
 
+## Instalar en el iPhone (PWA)
+
+1. Abrir la dirección en **Safari**.
+2. Pulsar el botón de compartir y elegir **Añadir a pantalla de inicio**.
+3. Abrir desde el icono de la guitarra: se ve a pantalla completa y pide la cámara como siempre.
+
+No tiene service worker a propósito: así no interfiere con la carga automática de la última versión. Como consecuencia, no funciona sin internet (el modelo de manos se descarga desde la red).
+
 ## Cómo se evita la caché
 
 GitHub Pages guarda los ficheros unos 10 minutos en el navegador. Para no tener que cerrar y abrir Safari:
@@ -36,7 +47,7 @@ GitHub Pages guarda los ficheros unos 10 minutos en el navegador. Para no tener 
 2. `boot.js` pide `version.json` con `no-store` y añade `?v=VERSION` al CSS y a cada módulo (usando un import map).
 3. `update-check.js` vuelve a comprobar la versión cuando la página vuelve a estar visible.
 
-**Al cambiar cualquier fichero hay que cambiar `version` en `version.json`.** Si se añade un módulo nuevo en `js/` (excepto `main.js`), hay que añadirlo a la lista `modules`.
+**Al cambiar cualquier fichero hay que cambiar `version` en `version.json`.** Si se añade un módulo nuevo en `js/` (excepto `main.js`), hay que añadirlo a la lista `modules`. `index.html` y `manifest.json` no pasan por este sistema y pueden tardar hasta 10 minutos en actualizarse.
 
 ## Notas técnicas
 
