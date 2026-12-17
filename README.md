@@ -9,8 +9,8 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 - [x] Paso 1: base de la página y apertura de la cámara frontal (probado en iPhone)
 - [x] Paso 2: detección de manos con MediaPipe Hands y dibujo de los 21 puntos (probado en iPhone)
 - [x] Carga siempre la última versión sin tener que cerrar y abrir Safari
-- [x] Instalable como PWA en la pantalla de inicio del iPhone (pendiente de probar)
-- [ ] Paso 3: sonido de cuerda de nailon (Web Audio, Karplus-Strong)
+- [x] Instalable como PWA en la pantalla de inicio del iPhone (probado en iPhone)
+- [x] Paso 3: sonido de cuerda de nailon (Web Audio, Karplus-Strong) con botones de prueba Am, G, F, E (pendiente de probar en iPhone)
 - [ ] Paso 4: acordes según los dedos de la mano izquierda
 - [ ] Paso 5: rasgueo con la mano derecha
 - [ ] Paso 6: pulido y paso a Raspberry Pi
@@ -23,13 +23,25 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 | `manifest.json` | Datos de la PWA: nombre, colores, iconos, pantalla completa |
 | `icons/` | Iconos de la app (180, 192 y 512 px): guitarra naranja sobre fondo oscuro |
 | `version.json` | Versión actual y lista de módulos JS; se actualiza en cada cambio |
-| `css/style.css` | Estilos (vídeo en espejo, capa encima, botón) |
+| `css/style.css` | Estilos (vídeo en espejo, capa encima, botones) |
 | `js/boot.js` | Lee `version.json` sin caché y carga estilos y módulos con `?v=VERSION` |
 | `js/update-check.js` | Al volver a la página, recarga si hay versión nueva |
 | `js/camera.js` | Abre la cámara frontal y la conecta al vídeo |
 | `js/hands.js` | Carga MediaPipe Hands y devuelve los puntos de cada mano |
 | `js/overlay.js` | Dibuja los puntos y huesos de las manos sobre el vídeo |
+| `js/audio.js` | Crea y reactiva el motor de audio; limitador para que no sature |
+| `js/pluck.js` | Una cuerda pulsada de nailon (Karplus-Strong), afinada exacta |
+| `js/chords.js` | Cuerdas al aire y acordes (Am, G, F, E) con sus frecuencias |
+| `js/strum.js` | Rasgueo de un acorde, hacia abajo o hacia arriba |
+| `js/sound-test.js` | Panel temporal con un botón por acorde para probar el sonido |
 | `js/main.js` | Une todo: botón Empezar, bucle de detección y estado |
+
+## Sonido
+
+- Cada cuerda es un trozo de ruido suavizado que se realimenta y se promedia (Karplus-Strong), con un filtro paso bajo a 3200 Hz para el timbre cálido del nailon.
+- Se genera en el momento, sin grabaciones. El periodo entero se corrige con la velocidad de reproducción para que cada nota quede afinada.
+- Acordes (cuerda 6ª a 1ª): Am `x02210`, G `320003`, F `133211`, E `022100`.
+- En iPhone el sonido solo arranca tras tocar la pantalla, y el interruptor de modo silencio lo puede cortar.
 
 ## Instalar en el iPhone (PWA)
 
@@ -62,4 +74,4 @@ Con GitHub Pages activado (Settings > Pages > rama `main`, carpeta `/ (root)`), 
 
 `https://israelreyes-gif.github.io/guitarra-gestos/`
 
-Pulsar Empezar, aceptar el permiso de cámara y enseñar las manos.
+Pulsar Empezar, aceptar el permiso de cámara y enseñar las manos. Debajo, los botones Am, G, F y E hacen sonar cada acorde.

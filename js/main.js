@@ -1,11 +1,14 @@
 import { startCamera } from './camera.js';
 import { createHandDetector } from './hands.js';
 import { createOverlay } from './overlay.js';
+import { setupSoundTest } from './sound-test.js';
 
 const video = document.getElementById('video');
 const canvas = document.getElementById('overlay');
 const button = document.getElementById('start');
 const status = document.getElementById('status');
+
+setupSoundTest();
 
 button.addEventListener('click', async () => {
   button.disabled = true;
