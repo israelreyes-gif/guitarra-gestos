@@ -1,5 +1,5 @@
 {
-  "version": "20261217-2358",
+  "version": "20261217-2350",
   "modules": [
     "camera.js",
     "hands.js",
@@ -8,6 +8,10 @@
     "pluck.js",
     "chords.js",
     "strum.js",
-    "sound-test.js"
+    "sound-test.js",
+    "fingers.js",
+    "zones.js",
+    "chord-picker.js",
+    "chord-display.js"
   ]
 }

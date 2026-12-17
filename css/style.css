@@ -33,6 +33,18 @@ html, body {
   pointer-events: none;
 }
 
+#chord-label {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: #4cd6a3;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
 #status {
   margin: 12px;
 }

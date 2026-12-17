@@ -7,10 +7,14 @@ const LINKS = [
   [0, 17]
 ];
 
+const COLOR = '#e8a33d';
+const COLOR_HIGHLIGHT = '#4cd6a3';
+
 export function createOverlay(canvas, video) {
   const ctx = canvas.getContext('2d');
 
-  return function draw(hands) {
+  // `highlight` es la mano que se pinta en verde (la que elige el acorde).
+  return function draw(hands, highlight = null) {
     if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
@@ -20,10 +24,10 @@ export function createOverlay(canvas, video) {
     ctx.clearRect(0, 0, w, h);
 
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#e8a33d';
     ctx.fillStyle = '#ffffff';
 
     for (const hand of hands) {
+      ctx.strokeStyle = hand === highlight ? COLOR_HIGHLIGHT : COLOR;
       for (const [a, b] of LINKS) {
         ctx.beginPath();
         ctx.moveTo(hand[a].x * w, hand[a].y * h);
