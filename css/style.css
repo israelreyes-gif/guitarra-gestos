@@ -33,7 +33,29 @@ html, body {
   pointer-events: none;
 }
 
-#chord-label {
+#instruments {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+#instruments button {
+  font-size: 16px;
+  padding: 8px 16px;
+  border: 2px solid #333;
+  border-radius: 20px;
+  background: #222;
+  color: #fff;
+}
+
+#instruments button.active {
+  border-color: #e8a33d;
+  color: #e8a33d;
+}
+
+#stage-label {
   position: absolute;
   top: 8px;
   left: 14px;

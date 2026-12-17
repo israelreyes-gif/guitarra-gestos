@@ -1,8 +1,8 @@
 # guitarra-gestos
 
-Guitarra española que se toca con gestos de las manos, usando la cámara. Regalo para un cumpleaños de agosto.
+Instrumentos que se tocan con gestos de las manos, usando la cámara. Empieza con una guitarra española. Regalo para un cumpleaños de agosto.
 
-Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha rasguea. Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegador (GitHub Pages) y más adelante se pasará a una Raspberry Pi.
+Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegador (GitHub Pages) y más adelante se pasará a una Raspberry Pi.
 
 ## Estado
 
@@ -10,18 +10,36 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 - [x] Paso 2: detección de manos con MediaPipe Hands y dibujo de los 21 puntos (probado en iPhone)
 - [x] Carga siempre la última versión sin tener que cerrar y abrir Safari
 - [x] Instalable como PWA en la pantalla de inicio del iPhone (probado en iPhone)
-- [x] Paso 3: sonido de cuerda de nailon (Web Audio, Karplus-Strong) con botones de prueba Am, G, F, E (probado en iPhone)
-- [x] Paso 4: acorde según los dedos de la mano izquierda (pendiente de probar en iPhone)
-- [ ] Paso 5: rasgueo con la mano derecha
-- [ ] Paso 6: pulido y paso a Raspberry Pi
+- [x] Paso 3: sonido de cuerda de nailon (Web Audio, Karplus-Strong) (probado en iPhone)
+- [x] Paso 4: acorde según los dedos de la mano izquierda (probado en iPhone)
+- [x] Arquitectura de instrumentos: selector, instrumentos y tipos de control intercambiables (pendiente de probar en iPhone)
+- [x] Paso 5: rasgueo con la mano derecha, con fuerza y velocidad según el gesto (pendiente de probar en iPhone)
+- [ ] Fase siguiente: ukelele
+- [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
+- [ ] Fase siguiente: batería (control por zonas de la pantalla)
+- [ ] Pulido y paso a Raspberry Pi
 
-## Controles (paso 4)
+## Controles de la guitarra
 
 - **Mano izquierda** = la que aparece en el lado izquierdo de la pantalla (el vídeo está en espejo). Se dibuja en verde.
 - **Dedos levantados** (el pulgar no cuenta): 1 = Am, 2 = G, 3 = F, 4 = E. Puño = sin acorde.
+- **Mano derecha**: un movimiento rápido hacia abajo o hacia arriba es un rasgueo. Cuanto más rápido, más fuerte suena y más seguidas suenan las cuerdas.
 - El acorde activo se ve en grande sobre el vídeo. Si deja de verse la mano izquierda, se mantiene el último acorde.
 - Para cambiar de acorde hay que ver lo mismo 4 fotogramas seguidos (evita parpadeos).
-- Provisional: mientras no esté el rasgueo, suena un rasgueo cada vez que cambia el acorde.
+- Los botones Am, G, F, E de abajo rasguean a mano (apoyo y pruebas sin cámara).
+
+## Arquitectura: instrumentos y controles
+
+La app separa **qué instrumento suena** de **cómo se controla**:
+
+- Un **instrumento** (`js/instruments/*.js`) es un objeto con `id`, `name`, `icon`, `control` (tipo de control) y su sonido. Los de tipo `chords` además tienen `chords` (acordes) y `play(ctx, acorde, { direction, speed })`.
+- Un **control** (`js/controllers/*.js`) traduce las manos en música para un tipo de instrumento. Tiene `hint`, `mount(root)`, `unmount()` y `update(hands, now)`, que devuelve `{ label, highlight }`.
+- `js/main.js` solo une las piezas: el selector elige un instrumento, `controllers/index.js` crea el control que le toca y el bucle de cámara llama a `update`.
+
+### Cómo añadir un instrumento
+
+1. Si es de acordes (ukelele, piano en modo acordes): crear `js/instruments/ukelele.js` con `control: 'chords'`, sus `chords` y su `play`. Añadirlo a `js/instruments/registry.js` y al `version.json`.
+2. Si necesita otro tipo de control (batería por zonas): crear `js/controllers/pads-controller.js`, añadirlo al mapa de `js/controllers/index.js` y usar `control: 'pads'` en el instrumento.
 
 ## Estructura
 
@@ -31,22 +49,28 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 | `manifest.json` | Datos de la PWA: nombre, colores, iconos, pantalla completa |
 | `icons/` | Iconos de la app (180, 192 y 512 px): guitarra naranja sobre fondo oscuro |
 | `version.json` | Versión actual y lista de módulos JS; se actualiza en cada cambio |
-| `css/style.css` | Estilos (vídeo en espejo, capa encima, acorde grande, botones) |
+| `css/style.css` | Estilos |
 | `js/boot.js` | Lee `version.json` sin caché y carga estilos y módulos con `?v=VERSION` |
 | `js/update-check.js` | Al volver a la página, recarga si hay versión nueva |
+| `js/main.js` | Une todo: selector, control del instrumento, cámara y bucle |
 | `js/camera.js` | Abre la cámara frontal y la conecta al vídeo |
 | `js/hands.js` | Carga MediaPipe Hands y devuelve los puntos de cada mano |
-| `js/overlay.js` | Dibuja los puntos y huesos de las manos (la mano izquierda en verde) |
+| `js/overlay.js` | Dibuja los puntos y huesos de las manos (una en verde) |
+| `js/stage-label.js` | Texto grande sobre el vídeo (el acorde activo) |
+| `js/instrument-selector.js` | Fila de botones para elegir instrumento; recuerda la elección |
+| `js/instruments/registry.js` | Lista de instrumentos disponibles |
+| `js/instruments/guitar.js` | Instrumento guitarra española: acordes y cómo suena según el gesto |
+| `js/instruments/guitar-chords.js` | Afinación y posiciones de los acordes de la guitarra |
+| `js/controllers/index.js` | Elige el control según el tipo de instrumento |
+| `js/controllers/chords-controller.js` | Control por acordes: izquierda elige, derecha rasguea |
 | `js/zones.js` | Decide cuál es la mano izquierda y cuál la derecha según su posición |
 | `js/fingers.js` | Cuenta los dedos levantados de una mano (0 a 4, sin pulgar) |
 | `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas |
-| `js/chord-display.js` | Muestra el acorde activo en grande sobre el vídeo |
+| `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
+| `js/chord-buttons.js` | Botones de acorde de apoyo |
 | `js/audio.js` | Crea y reactiva el motor de audio; limitador para que no sature |
 | `js/pluck.js` | Una cuerda pulsada de nailon (Karplus-Strong), afinada exacta |
-| `js/chords.js` | Cuerdas al aire y acordes (Am, G, F, E) con sus frecuencias |
-| `js/strum.js` | Rasgueo de un acorde, hacia abajo o hacia arriba |
-| `js/sound-test.js` | Panel temporal con un botón por acorde para probar el sonido |
-| `js/main.js` | Une todo: botón Empezar, bucle de detección, acorde y sonido |
+| `js/strum.js` | Rasgueo de varias cuerdas, hacia abajo o hacia arriba |
 
 ## Sonido
 
@@ -54,6 +78,10 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 - Se genera en el momento, sin grabaciones. El periodo entero se corrige con la velocidad de reproducción para que cada nota quede afinada.
 - Acordes (cuerda 6ª a 1ª): Am `x02210`, G `320003`, F `133211`, E `022100`.
 - En iPhone el sonido solo arranca tras tocar la pantalla, y el interruptor de modo silencio lo puede cortar.
+
+## Rasgueo
+
+`strum-detector.js` sigue la altura del centro de la palma (punto 9). Dispara cuando la velocidad vertical supera 1,1 pantallas por segundo, y no vuelve a disparar hasta que la mano baja de 0,45 (es decir, hasta que frena o cambia de sentido). Entre dos rasgueos pasan al menos 120 ms. Si va demasiado sensible o poco, se ajustan `TH_HIGH`, `TH_LOW` y `MIN_GAP_MS` en ese fichero.
 
 ## Instalar en el iPhone (PWA)
 
@@ -71,7 +99,7 @@ GitHub Pages guarda los ficheros unos 10 minutos en el navegador. Para no tener 
 2. `boot.js` pide `version.json` con `no-store` y añade `?v=VERSION` al CSS y a cada módulo (usando un import map).
 3. `update-check.js` vuelve a comprobar la versión cuando la página vuelve a estar visible.
 
-**Al cambiar cualquier fichero hay que cambiar `version` en `version.json`.** Si se añade un módulo nuevo en `js/` (excepto `main.js`), hay que añadirlo a la lista `modules`. `index.html` y `manifest.json` no pasan por este sistema y pueden tardar hasta 10 minutos en actualizarse.
+**Al cambiar cualquier fichero hay que cambiar `version` en `version.json`.** Si se añade un módulo nuevo en `js/` (excepto `main.js`), hay que añadirlo a la lista `modules` (con su subcarpeta, por ejemplo `instruments/guitar.js`). `index.html` y `manifest.json` no pasan por este sistema y pueden tardar hasta 10 minutos en actualizarse.
 
 ## Notas técnicas
 
@@ -87,4 +115,4 @@ Con GitHub Pages activado (Settings > Pages > rama `main`, carpeta `/ (root)`), 
 
 `https://israelreyes-gif.github.io/guitarra-gestos/`
 
-Pulsar Empezar, aceptar el permiso de cámara y enseñar las manos. Debajo, los botones Am, G, F y E hacen sonar cada acorde.
+Pulsar Empezar, aceptar el permiso de cámara, poner la mano izquierda a la izquierda y la derecha a la derecha, y rasguear.

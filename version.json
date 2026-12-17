@@ -1,17 +1,23 @@
 {
-  "version": "20261217-2350",
+  "version": "20261218-0005",
   "modules": [
     "camera.js",
     "hands.js",
     "overlay.js",
     "audio.js",
     "pluck.js",
-    "chords.js",
     "strum.js",
-    "sound-test.js",
     "fingers.js",
     "zones.js",
     "chord-picker.js",
-    "chord-display.js"
+    "stage-label.js",
+    "strum-detector.js",
+    "chord-buttons.js",
+    "instrument-selector.js",
+    "instruments/guitar.js",
+    "instruments/guitar-chords.js",
+    "instruments/registry.js",
+    "controllers/chords-controller.js",
+    "controllers/index.js"
   ]
 }

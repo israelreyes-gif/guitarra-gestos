@@ -1,12 +1,11 @@
 import { countFingers } from './fingers.js';
 
-// Dedos levantados -> acorde (cadencia andaluza). Puño = sin acorde.
-const BY_FINGERS = { 1: 'Am', 2: 'G', 3: 'F', 4: 'E' };
-
 // Fotogramas seguidos que hay que ver lo mismo para cambiar de acorde
 const STABLE_FRAMES = 4;
 
-export function createChordPicker() {
+// `chords` es la lista del instrumento: 1 dedo = chords[0], 2 dedos =
+// chords[1]... Puño = sin acorde.
+export function createChordPicker(chords) {
   let current = null;   // acorde activo
   let candidate = null; // lo que se ve ahora mismo
   let frames = 0;       // fotogramas seguidos viendo el candidato
@@ -16,7 +15,9 @@ export function createChordPicker() {
   return function pick(leftHand) {
     if (!leftHand) return { chord: current, changed: false };
 
-    const seen = BY_FINGERS[countFingers(leftHand)] || null;
+    const fingers = countFingers(leftHand);
+    const seen = fingers >= 1 && fingers <= chords.length ? chords[fingers - 1] : null;
+
     if (seen === candidate) {
       frames++;
     } else {
