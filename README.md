@@ -7,7 +7,8 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 ## Estado
 
 - [x] Paso 1: base de la página y apertura de la cámara frontal (probado en iPhone)
-- [x] Paso 2: detección de manos con MediaPipe Hands y dibujo de los 21 puntos (pendiente de probar)
+- [x] Paso 2: detección de manos con MediaPipe Hands y dibujo de los 21 puntos (probado en iPhone)
+- [x] Carga siempre la última versión sin tener que cerrar y abrir Safari (pendiente de probar)
 - [ ] Paso 3: sonido de cuerda de nailon (Web Audio, Karplus-Strong)
 - [ ] Paso 4: acordes según los dedos de la mano izquierda
 - [ ] Paso 5: rasgueo con la mano derecha
@@ -18,17 +19,31 @@ Idea final: mano izquierda elige el acorde (por dedos levantados) y mano derecha
 | Fichero | Función |
 |---|---|
 | `index.html` | Página: vídeo, capa de dibujo, texto de estado y botón Empezar |
+| `version.json` | Versión actual y lista de módulos JS; se actualiza en cada cambio |
 | `css/style.css` | Estilos (vídeo en espejo, capa encima, botón) |
+| `js/boot.js` | Lee `version.json` sin caché y carga estilos y módulos con `?v=VERSION` |
+| `js/update-check.js` | Al volver a la página, recarga si hay versión nueva |
 | `js/camera.js` | Abre la cámara frontal y la conecta al vídeo |
 | `js/hands.js` | Carga MediaPipe Hands y devuelve los puntos de cada mano |
 | `js/overlay.js` | Dibuja los puntos y huesos de las manos sobre el vídeo |
 | `js/main.js` | Une todo: botón Empezar, bucle de detección y estado |
+
+## Cómo se evita la caché
+
+GitHub Pages guarda los ficheros unos 10 minutos en el navegador. Para no tener que cerrar y abrir Safari:
+
+1. `index.html` solo carga `js/boot.js` y `js/update-check.js`.
+2. `boot.js` pide `version.json` con `no-store` y añade `?v=VERSION` al CSS y a cada módulo (usando un import map).
+3. `update-check.js` vuelve a comprobar la versión cuando la página vuelve a estar visible.
+
+**Al cambiar cualquier fichero hay que cambiar `version` en `version.json`.** Si se añade un módulo nuevo en `js/` (excepto `main.js`), hay que añadirlo a la lista `modules`.
 
 ## Notas técnicas
 
 - MediaPipe Tasks Vision 0.10.14 se carga desde jsDelivr y el modelo desde storage.googleapis.com (necesita internet la primera vez).
 - Se intenta usar la GPU y, si falla, se usa la CPU.
 - El vídeo y la capa de dibujo se muestran en espejo para que sea natural, como un espejo.
+- El import map necesita Safari 16.4 o superior.
 
 ## Probar
 

@@ -1,0 +1,4 @@
+{
+  "version": "20261217-2335",
+  "modules": ["camera.js", "hands.js", "overlay.js"]
+}
