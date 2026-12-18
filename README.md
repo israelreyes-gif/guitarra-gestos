@@ -17,6 +17,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Pantalla fija: sin scroll, rebote, zoom ni pellizco (pendiente de probar en iPhone)
 - [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
 - [x] Golpe de guitarra: puño derecho que baja rápido, sonido de madera y cuerdas más realistas (pendiente de probar en iPhone)
+- [x] Detección de manos más sensible: zona cuadrada en vídeo vertical y confianza 0,2 (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -58,6 +59,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/update-check.js` | Al volver a la página, recarga si hay versión nueva |
 | `js/main.js` | Une todo: selector, control del instrumento, cámara y bucle |
 | `js/camera.js` | Abre la cámara frontal y la conecta al vídeo |
+| `js/crop.js` | Zona cuadrada del fotograma donde se buscan las manos (solo en vídeo vertical) |
 | `js/hands.js` | Carga MediaPipe Hands y devuelve los puntos de cada mano |
 | `js/overlay.js` | Dibuja los puntos y huesos de las manos (una en verde) |
 | `js/stage-label.js` | Texto grande sobre el vídeo (el acorde activo) |
@@ -85,6 +87,16 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 - Se genera en el momento, sin grabaciones. El periodo entero se corrige con la velocidad de reproducción para que cada nota quede afinada.
 - Acordes (cuerda 6ª a 1ª): Am `x02210`, G `320003`, F `133211`, E `022100`.
 - En iPhone el sonido solo arranca tras tocar la pantalla, y el interruptor de modo silencio lo puede cortar.
+
+## Detección de manos
+
+El detector de MediaPipe reduce la imagen a un cuadrado pequeño. Lo que cuenta es el tamaño de las manos respecto a ese cuadrado, no los píxeles de la cámara, y en el iPhone (vídeo vertical) las manos quedaban diminutas.
+
+- **Zona cuadrada** (`crop.js`): si el vídeo es vertical (más de un 15 % más alto que ancho), solo se detecta en un cuadrado del 87,5 % del ancho, desde el 20 % de la altura hacia abajo, donde están las manos al tocar. Las manos salen un tercio más grandes para el detector. Las coordenadas se convierten de vuelta al fotograma completo (diferencia medida: menos del 1 %). En vídeo horizontal o casi cuadrado se usa el fotograma entero, para no cortar los lados.
+- **Confianza 0,2** (antes 0,35): en pruebas con la foto de un usuario sin manos visibles no aparecieron manos falsas con 0,2; empezaron a aparecer con 0,1.
+- **Resultado de las pruebas** (foto real, 24 intentos con desenfoque y distancias distintas, peor caso sin seguimiento previo): con el fotograma entero y confianza 0,35 se detectaron 8 manos de 24 posibles; con la zona cuadrada y confianza 0,2, 12 de 24.
+- **Límite:** el desenfoque fuerte por movimiento rápido sigue impidiendo detectar. Ayuda más luz en la habitación (la cámara usa menos tiempo de exposición) y, una vez detectadas, las manos se siguen aunque se vean algo borrosas.
+- Si algo falla, los valores están al principio de `crop.js` (`SIZE`, `TOP_PORTRAIT`) y de `hands.js` (confianzas).
 
 ## Rasgueo
 
