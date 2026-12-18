@@ -11,7 +11,12 @@ function create(vision, delegate) {
   return HandLandmarker.createFromOptions(vision, {
     baseOptions: { modelAssetPath: MODEL, delegate },
     runningMode: 'VIDEO',
-    numHands: 2
+    numHands: 2,
+    // Más tolerante que lo normal (0.5) para no perder la mano cuando la
+    // imagen sale borrosa por un movimiento rápido
+    minHandDetectionConfidence: 0.35,
+    minHandPresenceConfidence: 0.35,
+    minTrackingConfidence: 0.35
   });
 }
 

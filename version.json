@@ -1,5 +1,5 @@
 {
-  "version": "20261218-0015",
+  "version": "20261218-1015",
   "modules": [
     "camera.js",
     "hands.js",

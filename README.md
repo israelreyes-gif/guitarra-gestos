@@ -15,6 +15,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Arquitectura de instrumentos: selector, instrumentos y tipos de control intercambiables (pendiente de probar en iPhone)
 - [x] Paso 5: rasgueo con la mano derecha, con fuerza y velocidad según el gesto (pendiente de probar en iPhone)
 - [x] Pantalla fija: sin scroll, rebote, zoom ni pellizco (pendiente de probar en iPhone)
+- [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -84,6 +85,14 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 ## Rasgueo
 
 `strum-detector.js` sigue la altura del centro de la palma (punto 9). Dispara cuando la velocidad vertical supera 1,1 pantallas por segundo, y no vuelve a disparar hasta que la mano baja de 0,45 (es decir, hasta que frena o cambia de sentido). Entre dos rasgueos pasan al menos 120 ms. Si va demasiado sensible o poco, se ajustan `TH_HIGH`, `TH_LOW` y `MIN_GAP_MS` en ese fichero.
+
+### Cuando la cámara pierde la mano
+
+Con un movimiento muy rápido la imagen sale borrosa y MediaPipe puede dejar de ver la mano. Para que el rasgueo suene igualmente:
+
+- `hands.js` baja las confianzas mínimas de detección, presencia y seguimiento de 0,5 a 0,35.
+- `camera.js` pide 60 imágenes por segundo (`frameRate: { ideal: 60 }`), para menos borrosidad.
+- `strum-detector.js` recuerda la última altura vista. Si la mano desaparece entre 90 ms y 400 ms y reaparece al menos 0,15 alturas de pantalla más arriba o abajo, cuenta como rasgueo en esa dirección. Si ya había sonado un rasgueo en los 400 ms anteriores, no suena otro (evita el doble sonido). Parámetros: `LOST_MIN_MS`, `MAX_LOST_MS`, `LOST_MIN_DIST` y `AFTER_STRUM_MS`.
 
 ## Pantalla fija: sin scroll, rebote, zoom ni pellizco
 
