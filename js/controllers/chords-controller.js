@@ -25,8 +25,7 @@ export function createChordsController(instrument) {
     hint:
       'Izquierda (dedos) ' +
       fingers.map((f, i) => arrows[i] + ' ' + f).join(' · ') +
-      ' · puño = silencio · Derecha: ' +
-      (instrument.rightHint || 'rasguea abierta, golpe con puño'),
+      ' · puño = silencio · Derecha: rasguea abierta, golpe con puño',
 
     // Crea los botones de apoyo
     mount(root) {

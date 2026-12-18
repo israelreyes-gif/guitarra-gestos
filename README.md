@@ -20,8 +20,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Detección de manos más sensible: zona cuadrada en vídeo vertical y confianza 0,2 (pendiente de probar en iPhone)
 - [x] 8 acordes: la altura de la mano izquierda elige el grupo (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
-- [x] Piano en modo acordes: C G Am F (mano alta) y Dm Em E A (mano baja); pendiente de probar en iPhone
-- [x] Piano dedos: cada dedo que baja toca un acorde, distintos en cada mano; pendiente de probar en iPhone
+- [x] Piano: cada dedo que baja toca un acorde, distintos en cada mano; pendiente de probar en iPhone
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
 - [ ] Pulido y paso a Raspberry Pi
 
@@ -49,7 +48,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 
 ### Cómo añadir un instrumento
 
-1. Si es de acordes (ukelele, piano en modo acordes): crear `js/instruments/ukelele.js` con `control: 'chords'`, sus `chords` y su `play`. Añadirlo a `js/instruments/registry.js` y al `version.json`.
+1. Si es de acordes (ukelele): crear `js/instruments/ukelele.js` con `control: 'chords'`, sus `chords` y su `play`. Añadirlo a `js/instruments/registry.js` y al `version.json`.
 2. Si necesita otro tipo de control (batería por zonas): crear `js/controllers/pads-controller.js`, añadirlo al mapa de `js/controllers/index.js` y usar `control: 'pads'` en el instrumento.
 
 ## Estructura
@@ -73,11 +72,10 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/instruments/registry.js` | Lista de instrumentos disponibles |
 | `js/instruments/guitar.js` | Instrumento guitarra española: acordes y cómo suena según el gesto |
 | `js/instruments/guitar-chords.js` | Afinación y posiciones de los acordes de la guitarra |
-| `js/instruments/piano.js` | Instrumento piano: mismo control por acordes; abajo acorde completo con bajo, arriba solo las notas agudas y más suave |
 | `js/instruments/piano-chords.js` | Notas (MIDI) de cada acorde del piano: bajo, tríada y octava de la tónica |
 | `js/piano-play.js` | Toca varias notas de piano casi a la vez con un pequeño arpegio y variación en cada nota |
 | `js/finger-press.js` | Detecta qué dedo pulsa una tecla en una mano: la punta baja respecto a su nudillo (4 dedos, sin pulgar) |
-| `js/instruments/piano-fingers.js` | Instrumento piano con un acorde por dedo: izquierda C F G Am (con bajo), derecha Dm Em E A (una octava más aguda, sin bajo) |
+| `js/instruments/piano.js` | Instrumento piano, con un acorde por dedo: izquierda C F G Am (con bajo), derecha Dm Em E A (una octava más aguda, sin bajo) |
 | `js/controllers/fingers-controller.js` | Control por dedos: reparte las manos, usa `finger-press.js` y toca el acorde del dedo |
 | `js/piano-voice.js` | Sonido de una nota de piano por síntesis: 4 a 8 parciales algo desafinados, dos cuerdas en el fundamental, golpe de martillo y más brillo cuanto más fuerte |
 | `js/controllers/index.js` | Elige el control según el tipo de instrumento |
@@ -114,15 +112,7 @@ El detector de MediaPipe reduce la imagen a un cuadrado pequeño. Lo que cuenta 
 
 ## Piano
 
-- Se elige arriba, junto a la guitarra. Se toca igual: mano izquierda con dedos (1 a 4) para el acorde, y la altura de la mano para el grupo (▲ C G Am F, ▼ Dm Em E A).
-- Mano derecha abierta moviéndose hacia abajo toca el acorde completo (bajo incluido); hacia arriba solo las notas agudas y más suave. Más rápido = más fuerte.
-- El piano no tiene golpe de puño; el puño derecho no hace nada.
-- Suena sin la caja de resonancia de la guitarra (`getMaster()` en `audio.js`).
-- Se genera todo por código (sin descargar sonidos), así que funciona igual en la Raspberry.
-
-## Piano dedos
-
-- Se elige arriba (**Piano dedos**). Cada dedo que baja, como pulsar una tecla, toca su acorde. Orden: índice, corazón, anular, meñique.
+- Se elige arriba (**Piano**). Cada dedo que baja, como pulsar una tecla, toca su acorde. Orden: índice, corazón, anular, meñique.
 - Mano izquierda: C, F, G, Am (con bajo). Mano derecha: Dm, Em, E, A (una octava más aguda, sin bajo).
 - Detección (`finger-press.js`): la punta del dedo baja en la imagen respecto a su nudillo, medido en tamaños de palma. Cuenta como pulsación al bajar 0,2 y hay que subir hasta 0,08 para pulsar otra vez. Sirve con la mano en horizontal (dedos hacia la cámara) y con la mano de cara a la cámara (al doblar el dedo).
 - La posición de reposo de cada dedo se adapta despacio. Si bajan los cuatro dedos a la vez (la mano se mueve o se inclina), no cuenta como pulsación.

@@ -14,11 +14,6 @@ const CHORDS = {
   A: ['A', false]
 };
 
-export const PIANO_GROUPS = [
-  ['C', 'G', 'Am', 'F'],
-  ['Dm', 'Em', 'E', 'A']
-];
-
 // Notas MIDI del acorde, de grave a aguda.
 export function pianoChordNotes(name) {
   const [root, minor] = CHORDS[name];
