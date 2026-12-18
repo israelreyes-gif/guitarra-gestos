@@ -27,6 +27,10 @@ const NOISE_CAP = 0.2;    // un salto mayor no cuenta como temblor
 const MOVE_RATE = 0.15;   // suavizado de la velocidad de la mano
 const MOVE_LIMIT = 2.5;   // anchos de nudillos por segundo: por encima, mano en movimiento
 const MOVE_FACTOR = 1.6;  // con la mano en movimiento el umbral se multiplica por esto
+const SETTLE = 300;       // ms sin pulsaciones cuando la mano aparece o el seguimiento da un salto
+const SIZE_JUMP = 0.25;   // cambio del ancho de nudillos entre fotogramas que delata un fallo de seguimiento
+const POS_JUMP = 1.2;     // salto de la palma entre fotogramas (en anchos de nudillos) que delata un fallo
+const MAX_GAP = 150;      // ms entre fotogramas a partir de los cuales la mano cuenta como nueva
 
 function dist(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -58,6 +62,17 @@ export function createFingerPress() {
   let prevHand = null;
   let prevT = 0;
   let move = 0;
+  let quietUntil = 0;
+
+  // Reinicia la posición de reposo de los dedos y no deja contar pulsaciones
+  // durante un momento: el seguimiento acaba de fallar o de encontrar la mano.
+  function settle(now) {
+    const noise = fingers.map((f) => f.noise);
+    fingers = FINGERS.map(makeFinger);
+    fingers.forEach((f, i) => { f.noise = noise[i]; });
+    move = 0;
+    quietUntil = now + SETTLE;
+  }
 
   return {
     update(hand, now) {
@@ -69,6 +84,17 @@ export function createFingerPress() {
       }
 
       const size = Math.max(MIN_SIZE, dist(hand[5], hand[17]));
+
+      // Mano recién encontrada, o salto raro del seguimiento (la mano "se
+      // encoge" o se teletransporta): los dedos medidos no son de fiar.
+      if (!prevHand || now - prevT > MAX_GAP) {
+        settle(now);
+      } else {
+        const prevSize = Math.max(MIN_SIZE, dist(prevHand[5], prevHand[17]));
+        const sizeJump = Math.abs(size - prevSize) / prevSize;
+        const posJump = dist(hand[9], prevHand[9]) / Math.max(size, prevSize);
+        if (sizeJump > SIZE_JUMP || posJump > POS_JUMP) settle(now);
+      }
       const slope = knuckleSlope(hand);
 
       // Velocidad de la mano (se mueve o se gira): con la mano en movimiento
@@ -95,6 +121,7 @@ export function createFingerPress() {
       const common = Math.max(0, [...delta].sort((a, b) => a - b)[1]);
 
       const presses = [];
+      const quiet = now < quietUntil;
       fingers.forEach((f, i) => {
         const cfg = FINGERS[i];
         const adj = delta[i] - common;
@@ -113,7 +140,7 @@ export function createFingerPress() {
             f.lowT = now;
           }
           if (adj < cfg.on * 0.6) f.base += DRIFT * (d[i] - f.base);
-          if (adj > on && now - f.last > MIN_GAP) {
+          if (adj > on && now - f.last > MIN_GAP && !quiet) {
             f.seen++;
             if (f.seen >= CONFIRM) {
               f.down = true;
