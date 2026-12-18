@@ -77,7 +77,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/instruments/guitar-chords.js` | Afinación y posiciones de los acordes de la guitarra |
 | `js/piano-notes.js` | Frecuencia de una nota MIDI |
 | `js/piano-play.js` | Toca una o varias notas de piano con un pequeño arpegio y variación en cada nota |
-| `js/finger-press.js` | Detecta qué dedo pulsa una tecla en una mano: la punta baja respecto a su nudillo (5 dedos, pulgar incluido) |
+| `js/finger-press.js` | Detecta qué dedo pulsa una tecla en una mano: la punta baja respecto a su nudillo (5 dedos, pulgar incluido), medido en anchos de nudillos |
 | `js/instruments/piano.js` | Instrumento piano, una nota por dedo: izquierda Do Re Mi Fa Sol, derecha La Si Do Re Mi |
 | `js/controllers/fingers-controller.js` | Control por dedos: reparte las manos, usa `finger-press.js` y toca la nota del dedo |
 | `js/hit-detector.js` | Detecta el golpe de baqueta de una mano: baja rápido y frena; da dónde y con qué velocidad. Si la imagen se pone borrosa y se pierde la mano a mitad de golpe, también lo cuenta |
@@ -141,11 +141,14 @@ Con la mano moviéndose deprisa la imagen sale borrosa y el modelo estándar pie
 
 - Se elige arriba (**Piano**). Cada dedo que baja, como pulsar una tecla, toca una nota. Los diez dedos forman la escala de Do mayor, de izquierda a derecha como un teclado.
 - Mano izquierda (del meñique al pulgar): Do, Re, Mi, Fa, Sol. Mano derecha (del pulgar al meñique): La, Si, Do, Re, Mi (más agudos).
-- Detección (`finger-press.js`): la punta del dedo baja en la imagen respecto a su nudillo, medido en tamaños de palma. Índice, corazón, anular y meñique cuentan al bajar 0,2 (hay que subir hasta 0,08 para pulsar otra vez). Sirve con la mano en horizontal (dedos hacia la cámara) y con la mano de cara a la cámara (al doblar el dedo).
-- **Pulgar**: es más corto y baja menos, así que cuenta al bajar 0,15 (sube hasta 0,06). Se mide respecto a la línea de los nudillos, para que girar la mano en la imagen no cuente como pulsación. Pendiente de probar con una mano real: los datos de las pruebas son simulados.
-- La posición de reposo de cada dedo se adapta despacio. Si bajan los cuatro dedos a la vez (la mano se mueve o se inclina), no cuenta como pulsación.
+- Postura pensada: manos extendidas hacia la cámara, palmas hacia abajo, como en un piano. También sirve con la mano de cara a la cámara (al doblar el dedo).
+- **La cámara debe estar baja**, a la altura de las manos o hasta unos 15 cm por encima. Si está en alto (unos 30 cm, como en un monitor), la punta del dedo se mueve a lo largo de la línea de visión y casi no se ve bajar (el pulgar se nota algo más).
+- Detección (`finger-press.js`): la punta del dedo baja en la imagen respecto a su nudillo. Todo se mide en **anchos de nudillos** (índice a meñique) y no en largo de palma, porque con las manos hacia la cámara la palma se ve muy acortada y cualquier temblor parecía una pulsación (era el fallo de las notas que sonaban solas).
+- Umbrales: índice, corazón, anular y meñique cuentan al bajar 0,15 (hay que subir hasta 0,06 para pulsar otra vez). El pulgar es más corto: 0,12 (sube hasta 0,05); se mide respecto a la línea de los nudillos para que girar la mano no cuente.
+- Para no sonar solo: el dedo tiene que estar bajado en 2 fotogramas seguidos; si bajan varios dedos a la vez (la mano se mueve o se inclina) se descuenta lo que se mueve el segundo dedo más quieto; el umbral sube si el dedo tiembla (2 veces su temblor medido) y se multiplica por 1,6 mientras la mano se mueve deprisa. La posición de reposo de cada dedo se adapta despacio.
 - Más rápido al bajar = más fuerte. Una nota suelta suena a un volumen parecido al del acorde antiguo.
-- Probado con 500 pulsaciones simuladas (100 por dedo; tamaños, posiciones, giros de la mano, reposos y ruido distintos): 499 bien (el fallo fue un pulgar con poca bajada a 15 fotogramas por segundo) y 0 falsas en 1.400 movimientos que no deben sonar (mano quieta, bajar toda la mano, deriva lenta, subir, giro rápido y lento, mover la mano). Con la app entera y manos simuladas, los diez dedos tocan la nota correcta.
+- Probado con una simulación en 3D (cámara delante, manos hacia ella, 10 dedos con dedos curvos, giros, temblor y saltos de puntos): con la cámara a 3 y 8 cm de altura y poco ruido (0,002 de la imagen) acierta el 99 % de las pulsaciones y da 0,3 notas falsas por minuto tocando y 0 con las manos quietas; con ruido medio (0,004) el 94 % y unas 5 falsas por minuto; con mucho ruido (0,007) el 69 %. La versión anterior daba más de 400 notas falsas por minuto en esa postura. Con la cámara a 15 cm acierta menos (50 a 74 %) porque el dedo se ve bajar menos. Moviendo las manos todo el rato sin parar se cuelan unas 50 notas por minuto (prueba exagerada).
+- Pendiente de probar con la cámara y las manos reales: los datos de las pruebas son simulados.
 
 ## Batería
 
