@@ -3,7 +3,7 @@ import { splitHands } from '../zones.js';
 const HOLD_MS = 300;   // tras perder una mano, la guitarra se queda así de tiempo
 const FADE_MS = 600;   // y luego se desvanece en este tiempo
 const SMOOTH = 0.35;   // suavizado de la posición (0 a 1; más = más pegada a la mano)
-const MIN_DIST = 0.12; // distancia mínima entre manos (en anchos de imagen)
+const MIN_DIST = 0.12; // tamaño mínimo: distancia entre manos (en anchos de imagen)
 const DEFAULT_DIST = 0.35; // distancia entre manos si solo se ha visto una
 
 // Centro de la palma en píxeles
@@ -42,9 +42,10 @@ export function createGuitarPose() {
     let target = null;
     if (L && R) {
       const dist = Math.hypot(L.x - R.x, L.y - R.y);
-      if (dist > MIN_DIST * w) {
-        target = { x: R.x, y: R.y, angle: Math.atan2(L.y - R.y, L.x - R.x), dist };
-      }
+      // Si las manos están casi juntas (lejos de la cámara) el ángulo no es
+      // fiable: se conserva el de antes y el tamaño nunca baja del mínimo.
+      const angle = dist > MIN_DIST * w || !pose ? Math.atan2(L.y - R.y, L.x - R.x) : pose.angle;
+      target = { x: R.x, y: R.y, angle, dist: Math.max(dist, MIN_DIST * w) };
     } else if (L || R) {
       const angle = pose ? pose.angle : 0;
       const dist = pose ? pose.dist : DEFAULT_DIST * w;
