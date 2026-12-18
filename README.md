@@ -17,6 +17,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Pantalla fija: sin scroll, rebote, zoom ni pellizco (pendiente de probar en iPhone)
 - [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
 - [x] Golpe de guitarra: puño derecho que baja rápido, sonido de madera y cuerdas más realistas (pendiente de probar en iPhone)
+- [x] Guitarra dibujada en pantalla, pegada a tus manos, con tus manos reales por delante (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -70,6 +71,11 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/zones.js` | Decide cuál es la mano izquierda y cuál la derecha según su posición |
 | `js/fingers.js` | Cuenta los dedos levantados de una mano (0 a 4, sin pulgar) |
 | `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas; avisa si hay puño |
+| `js/hand-cutout.js` | Recorta las manos del vídeo y las pinta delante de la guitarra |
+| `js/instruments/guitar-scene.js` | Escena de la guitarra: posición, vibración y destello |
+| `js/instruments/guitar-pose.js` | Dónde va la guitarra según las manos |
+| `js/instruments/guitar-drawing.js` | Dibujo vectorial de la guitarra |
+| `js/instruments/guitar-strings.js` | Vibración de las cuerdas |
 | `js/right-hand.js` | Mano derecha: abierta = rasgueo, puño que baja = golpe (detectores separados) |
 | `js/percussion.js` | Sonido del golpe: 5 resonancias de la madera que se apagan rápido + ataque de uña |
 | `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
@@ -89,6 +95,16 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 ## Rasgueo
 
 `strum-detector.js` sigue la altura del centro de la palma (punto 9). Dispara cuando la velocidad vertical supera 1,1 pantallas por segundo, y no vuelve a disparar hasta que la mano baja de 0,45 (es decir, hasta que frena o cambia de sentido). Entre dos rasgueos pasan al menos 120 ms. Si va demasiado sensible o poco, se ajustan `TH_HIGH`, `TH_LOW` y `MIN_GAP_MS` en ese fichero.
+
+## Guitarra en pantalla
+
+Al elegir la guitarra se dibuja una guitarra española sobre el vídeo y tus manos reales se pintan por delante, como si la sujetaras.
+
+- **Posición** (`instruments/guitar-pose.js`): el agujero de la guitarra va en la mano derecha y el mástil apunta a la izquierda. El tamaño y la inclinación salen de la distancia y el ángulo entre las dos palmas, suavizados. Si pierdes una mano, la guitarra se queda 0,3 s y se desvanece en 0,6 s.
+- **Dibujo** (`instruments/guitar-drawing.js`): vectorial, en centímetros reales (100 cm de largo, 65 cm de cuerda, trastes calculados con la fórmula real). Cuerpo, boca con rosetón, puente, diapasón con trastes y marcas, pala con clavijas y 6 cuerdas (3 entorchadas).
+- **Animación** (`instruments/guitar-strings.js`, `guitar-scene.js`): cada rasgueo hace vibrar las cuerdas del acorde, una tras otra; las cuerdas que no suenan se ven apagadas; el golpe hace un destello y una onda sobre la tapa.
+- **Manos por delante** (`hand-cutout.js`): no usa otro modelo. Construye un recorte con los 21 puntos de cada mano (palma, dedos con grosor y antebrazo) y pinta ahí el vídeo encima de la guitarra. Los bordes son aproximados. Si va lento en el iPhone, se quita el recorte desde `overlay.js`.
+- Para que otro instrumento tenga su dibujo, basta con que defina `createScene()` con `update(...)` y `draw(ctx, ahora)`.
 
 ## Golpe
 

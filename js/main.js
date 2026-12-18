@@ -18,10 +18,12 @@ const status = document.getElementById('status');
 
 // Instrumento activo: su control se recrea cada vez que se elige otro
 let controller = null;
+let scene = null; // dibujo del instrumento (si lo tiene)
 
 createInstrumentSelector(INSTRUMENTS, stage, (instrument) => {
   if (controller) controller.unmount();
   controller = createController(instrument);
+  scene = instrument.createScene ? instrument.createScene() : null;
   controller.mount(document.body);
 });
 
@@ -45,8 +47,10 @@ button.addEventListener('click', async () => {
     function loop() {
       const hands = detect(video);
       if (hands) {
-        const { label, highlight } = controller.update(hands, performance.now());
-        draw(hands, highlight);
+        const now = performance.now();
+        const { label, highlight, fx } = controller.update(hands, now);
+        if (scene) scene.update(hands, fx, label, video.videoWidth, video.videoHeight, now);
+        draw(hands, highlight, scene, now);
         showLabel(label);
         status.textContent = hands.length ? controller.hint : 'Enseña las manos a la cámara';
       }
