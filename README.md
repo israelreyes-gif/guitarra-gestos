@@ -16,6 +16,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Paso 5: rasgueo con la mano derecha, con fuerza y velocidad según el gesto (pendiente de probar en iPhone)
 - [x] Pantalla fija: sin scroll, rebote, zoom ni pellizco (pendiente de probar en iPhone)
 - [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
+- [x] Golpe de guitarra: puño izquierdo que baja rápido (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -24,8 +25,9 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 ## Controles de la guitarra
 
 - **Mano izquierda** = la que aparece en el lado izquierdo de la pantalla (el vídeo está en espejo). Se dibuja en verde.
-- **Dedos levantados** (el pulgar no cuenta): 1 = Am, 2 = G, 3 = F, 4 = E. Puño = sin acorde.
+- **Dedos levantados** (el pulgar no cuenta): 1 = Am, 2 = G, 3 = F, 4 = E. Puño = no cambia el acorde (sirve para dar el golpe).
 - **Mano derecha**: un movimiento rápido hacia abajo o hacia arriba es un rasgueo. Cuanto más rápido, más fuerte suena y más seguidas suenan las cuerdas.
+- **Golpe:** cierra la mano izquierda en puño y bájala rápido, como golpear la tapa. Mantiene el último acorde, así que puedes seguir rasgueando con la derecha. Al abrir la mano vuelve a elegir acorde.
 - El acorde activo se ve en grande sobre el vídeo. Si deja de verse la mano izquierda, se mantiene el último acorde.
 - Para cambiar de acorde hay que ver lo mismo 4 fotogramas seguidos (evita parpadeos).
 - Los botones Am, G, F, E de abajo rasguean a mano (apoyo y pruebas sin cámara).
@@ -67,7 +69,9 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/controllers/chords-controller.js` | Control por acordes: izquierda elige, derecha rasguea |
 | `js/zones.js` | Decide cuál es la mano izquierda y cuál la derecha según su posición |
 | `js/fingers.js` | Cuenta los dedos levantados de una mano (0 a 4, sin pulgar) |
-| `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas |
+| `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas; avisa si hay puño |
+| `js/hit-detector.js` | Detecta el golpe: mano en puño que baja rápido |
+| `js/percussion.js` | Sonido del golpe sobre la tapa (thump grave + chasquido) |
 | `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
 | `js/chord-buttons.js` | Botones de acorde de apoyo |
 | `js/lock-gestures.js` | Bloquea scroll, rebote, zoom, pellizco, doble toque y menú de pulsación larga |
@@ -85,6 +89,10 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 ## Rasgueo
 
 `strum-detector.js` sigue la altura del centro de la palma (punto 9). Dispara cuando la velocidad vertical supera 1,1 pantallas por segundo, y no vuelve a disparar hasta que la mano baja de 0,45 (es decir, hasta que frena o cambia de sentido). Entre dos rasgueos pasan al menos 120 ms. Si va demasiado sensible o poco, se ajustan `TH_HIGH`, `TH_LOW` y `MIN_GAP_MS` en ese fichero.
+
+## Golpe
+
+`hit-detector.js` reutiliza el detector de rasgueo, pero solo cuenta mientras la mano izquierda está en puño y solo hacia abajo; al abrir la mano se reinicia. El sonido (`percussion.js`) se sintetiza: un seno que cae de 170 a 55 Hz (cuerpo) más 45 ms de ruido filtrado a 1500 Hz (chasquido). La fuerza depende de la velocidad. Un instrumento sin método `hit` simplemente no suena al golpear. Si salta sin querer al cerrar el puño, se sube el umbral en `strum-detector.js` o se añade un umbral propio.
 
 ### Cuando la cámara pierde la mano
 

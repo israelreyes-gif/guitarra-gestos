@@ -1,5 +1,6 @@
 import { splitHands } from '../zones.js';
 import { createChordPicker } from '../chord-picker.js';
+import { createHitDetector } from '../hit-detector.js';
 import { createStrumDetector } from '../strum-detector.js';
 import { createChordButtons } from '../chord-buttons.js';
 import { getAudio } from '../audio.js';
@@ -10,12 +11,13 @@ import { getAudio } from '../audio.js';
 export function createChordsController(instrument) {
   const pick = createChordPicker(instrument.chords);
   const detectStrum = createStrumDetector();
+  const detectHit = createHitDetector();
   let panel = null;
 
   const fingers = instrument.chords.map((c, i) => i + 1 + '=' + c).join(' ');
 
   return {
-    hint: 'Izquierda: ' + fingers + ' dedos · Derecha: rasguea arriba y abajo',
+    hint: 'Izquierda: ' + fingers + ' dedos · Puño izq. = golpe · Derecha: rasguea',
 
     // Crea los botones de apoyo
     mount(root) {
@@ -34,11 +36,14 @@ export function createChordsController(instrument) {
     update(hands, now) {
       const { left, right } = splitHands(hands);
 
-      const { chord } = pick(left);
+      const { chord, fist } = pick(left);
       const strum = detectStrum(right, now);
       if (strum && chord) {
         instrument.play(getAudio(), chord, strum);
       }
+
+      const hit = detectHit(left, fist, now);
+      if (hit && instrument.hit) instrument.hit(getAudio(), hit);
 
       return { label: chord, highlight: left };
     }

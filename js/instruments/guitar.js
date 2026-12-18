@@ -1,5 +1,6 @@
 import { chordFrequencies } from './guitar-chords.js';
 import { strumChord } from '../strum.js';
+import { knock } from '../percussion.js';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -23,5 +24,10 @@ export const guitar = {
       volume: clamp(0.12 + 0.05 * speed, 0.15, 0.4),
       spread: clamp(0.06 - 0.01 * speed, 0.015, 0.05)
     });
+  },
+
+  // Golpe sobre la tapa; más rápido = más fuerte
+  hit(ctx, { speed = 2 } = {}) {
+    knock(ctx, clamp(0.3 + 0.1 * speed, 0.35, 0.9));
   }
 };
