@@ -1,5 +1,5 @@
 {
-  "version": "20261218-1710",
+  "version": "20261218-1740",
   "modules": [
     "camera.js",
     "hands.js",
@@ -16,11 +16,14 @@
     "strum-detector.js",
     "right-hand.js",
     "percussion.js",
+    "piano-voice.js",
     "chord-buttons.js",
     "instrument-selector.js",
     "lock-gestures.js",
     "instruments/guitar.js",
     "instruments/guitar-chords.js",
+    "instruments/piano.js",
+    "instruments/piano-chords.js",
     "instruments/registry.js",
     "controllers/chords-controller.js",
     "controllers/index.js"

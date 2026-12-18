@@ -20,7 +20,8 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Detección de manos más sensible: zona cuadrada en vídeo vertical y confianza 0,2 (pendiente de probar en iPhone)
 - [x] 8 acordes: la altura de la mano izquierda elige el grupo (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
-- [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
+- [x] Piano en modo acordes: C G Am F (mano alta) y Dm Em E A (mano baja); pendiente de probar en iPhone
+- [ ] Piano: teclado libre con cada dedo (más adelante, solo si lo pide)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
 - [ ] Pulido y paso a Raspberry Pi
 
@@ -72,6 +73,9 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/instruments/registry.js` | Lista de instrumentos disponibles |
 | `js/instruments/guitar.js` | Instrumento guitarra española: acordes y cómo suena según el gesto |
 | `js/instruments/guitar-chords.js` | Afinación y posiciones de los acordes de la guitarra |
+| `js/instruments/piano.js` | Instrumento piano: mismo control por acordes; abajo acorde completo con bajo, arriba solo las notas agudas y más suave |
+| `js/instruments/piano-chords.js` | Notas (MIDI) de cada acorde del piano: bajo, tríada y octava de la tónica |
+| `js/piano-voice.js` | Sonido de una nota de piano por síntesis: 4 a 8 parciales algo desafinados, dos cuerdas en el fundamental, golpe de martillo y más brillo cuanto más fuerte |
 | `js/controllers/index.js` | Elige el control según el tipo de instrumento |
 | `js/controllers/chords-controller.js` | Control por acordes: izquierda elige, derecha rasguea |
 | `js/zones.js` | Decide cuál es la mano izquierda y cuál la derecha según su posición |
@@ -83,7 +87,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
 | `js/chord-buttons.js` | Botones de acorde de apoyo |
 | `js/lock-gestures.js` | Bloquea scroll, rebote, zoom, pellizco, doble toque y menú de pulsación larga |
-| `js/audio.js` | Crea y reactiva el motor de audio; limitador para que no sature |
+| `js/audio.js` | Crea y reactiva el motor de audio; limitador para que no sature; `getOutput()` pasa por la caja de la guitarra y `getMaster()` va directo (piano) |
 | `js/pluck.js` | Una cuerda pulsada de nailon (Karplus-Strong), afinada exacta |
 | `js/strum.js` | Rasgueo de varias cuerdas, hacia abajo o hacia arriba |
 
@@ -103,6 +107,14 @@ El detector de MediaPipe reduce la imagen a un cuadrado pequeño. Lo que cuenta 
 - **Resultado de las pruebas** (foto real, 24 intentos con desenfoque y distancias distintas, peor caso sin seguimiento previo): con el fotograma entero y confianza 0,35 se detectaron 8 manos de 24 posibles; con la zona cuadrada y confianza 0,2, 12 de 24.
 - **Límite:** el desenfoque fuerte por movimiento rápido sigue impidiendo detectar. Ayuda más luz en la habitación (la cámara usa menos tiempo de exposición) y, una vez detectadas, las manos se siguen aunque se vean algo borrosas.
 - Si algo falla, los valores están al principio de `crop.js` (`SIZE`, `TOP_PORTRAIT`) y de `hands.js` (confianzas).
+
+## Piano
+
+- Se elige arriba, junto a la guitarra. Se toca igual: mano izquierda con dedos (1 a 4) para el acorde, y la altura de la mano para el grupo (▲ C G Am F, ▼ Dm Em E A).
+- Mano derecha abierta moviéndose hacia abajo toca el acorde completo (bajo incluido); hacia arriba solo las notas agudas y más suave. Más rápido = más fuerte.
+- El piano no tiene golpe de puño; el puño derecho no hace nada.
+- Suena sin la caja de resonancia de la guitarra (`getMaster()` en `audio.js`).
+- Se genera todo por código (sin descargar sonidos), así que funciona igual en la Raspberry.
 
 ## Rasgueo
 
