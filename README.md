@@ -18,6 +18,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
 - [x] Golpe de guitarra: puño derecho que baja rápido, sonido de madera y cuerdas más realistas (pendiente de probar en iPhone)
 - [x] Detección de manos más sensible: zona cuadrada en vídeo vertical y confianza 0,2 (pendiente de probar en iPhone)
+- [x] Modelo ligero de MediaPipe Hands para aguantar el movimiento rápido, con el estándar de respaldo (pendiente de probar en iPhone)
 - [x] 8 acordes: la altura de la mano izquierda elige el grupo (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [x] Piano: cada dedo que baja toca un acorde, distintos en cada mano; pendiente de probar en iPhone
@@ -65,7 +66,9 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/main.js` | Une todo: selector, control del instrumento, cámara y bucle |
 | `js/camera.js` | Abre la cámara frontal y la conecta al vídeo |
 | `js/crop.js` | Zona cuadrada del fotograma donde se buscan las manos (solo en vídeo vertical) |
-| `js/hands.js` | Carga MediaPipe Hands y devuelve los puntos de cada mano |
+| `js/hands.js` | Elige el detector: el ligero y, si no carga, el estándar. Dice cuál usa en `kind` |
+| `js/hands-lite.js` | Detector principal: MediaPipe Hands con el modelo ligero (`modelComplexity: 0`), cargado de jsDelivr |
+| `js/hands-tasks.js` | Detector de respaldo: MediaPipe Tasks Vision con el modelo estándar |
 | `js/overlay.js` | Dibuja los puntos y huesos de las manos (una en verde) |
 | `js/stage-label.js` | Texto grande sobre el vídeo (el acorde activo) |
 | `js/instrument-selector.js` | Fila de botones para elegir instrumento; recuerda la elección |
@@ -114,7 +117,25 @@ El detector de MediaPipe reduce la imagen a un cuadrado pequeño. Lo que cuenta 
 - **Confianza 0,2** (antes 0,35): en pruebas con la foto de un usuario sin manos visibles no aparecieron manos falsas con 0,2; empezaron a aparecer con 0,1.
 - **Resultado de las pruebas** (foto real, 24 intentos con desenfoque y distancias distintas, peor caso sin seguimiento previo): con el fotograma entero y confianza 0,35 se detectaron 8 manos de 24 posibles; con la zona cuadrada y confianza 0,2, 12 de 24.
 - **Límite:** el desenfoque fuerte por movimiento rápido sigue impidiendo detectar. Ayuda más luz en la habitación (la cámara usa menos tiempo de exposición) y, una vez detectadas, las manos se siguen aunque se vean algo borrosas.
-- Si algo falla, los valores están al principio de `crop.js` (`SIZE`, `TOP_PORTRAIT`) y de `hands.js` (confianzas).
+- Si algo falla, los valores están al principio de `crop.js` (`SIZE`, `TOP_PORTRAIT`) y de `hands-lite.js` y `hands-tasks.js` (confianzas).
+
+### Modelo ligero para el movimiento rápido
+
+Con la mano moviéndose deprisa la imagen sale borrosa y el modelo estándar pierde la mano. Se midió con la foto de un usuario desplazada arriba y abajo con desenfoque de movimiento, 28 fotogramas por prueba, dos manos que debían verse (fotogramas en que se ven las dos manos):
+
+| Movimiento | Estándar | Ligero |
+|---|---|---|
+| lento (10 px/fotograma) | 28 | 28 |
+| medio (20) | 26 | 28 |
+| rápido (30 a 40) | 0 a 8 | 14 a 22 |
+| muy rápido (55) | 0 | 14 |
+| rápido con más desenfoque (exposición larga) | 0 a 14 | 12 a 24 |
+
+- Por eso `hands-lite.js` usa `modelComplexity: 0` y es el detector principal. El estándar (`hands-tasks.js`) queda de respaldo si no cargase.
+- Subir la nitidez de la imagen antes de detectar no ayudó (peor que sin ella).
+- Bajar la confianza a 0,1 mejoró algo, pero con el modelo estándar ya daba manos falsas; se queda en 0,2.
+- Al empezar, la app avisa unos segundos de qué detector usa («Detección ligera lista» o «estándar»).
+- La biblioteca es `@mediapipe/hands` 0.4.1675469240 desde jsDelivr (necesita internet la primera vez).
 
 ## Piano
 
@@ -154,7 +175,7 @@ El sonido (`percussion.js`) es síntesis de modos: cinco resonancias (98, 190, 2
 
 Con un movimiento muy rápido la imagen sale borrosa y MediaPipe puede dejar de ver la mano. Para que el rasgueo suene igualmente:
 
-- `hands.js` baja las confianzas mínimas de detección, presencia y seguimiento de 0,5 a 0,35.
+- Los detectores bajan las confianzas mínimas de detección, presencia y seguimiento de 0,5 a 0,2.
 - `camera.js` pide 60 imágenes por segundo (`frameRate: { ideal: 60 }`), para menos borrosidad.
 - `strum-detector.js` recuerda la última altura vista. Si la mano desaparece entre 90 ms y 400 ms y reaparece al menos 0,15 alturas de pantalla más arriba o abajo, cuenta como rasgueo en esa dirección. Si ya había sonado un rasgueo en los 400 ms anteriores, no suena otro (evita el doble sonido). Parámetros: `LOST_MIN_MS`, `MAX_LOST_MS`, `LOST_MIN_DIST` y `AFTER_STRUM_MS`.
 

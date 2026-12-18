@@ -1,8 +1,10 @@
 {
-  "version": "20261218-1930",
+  "version": "20261218-2000",
   "modules": [
     "camera.js",
     "hands.js",
+    "hands-lite.js",
+    "hands-tasks.js",
     "crop.js",
     "overlay.js",
     "audio.js",

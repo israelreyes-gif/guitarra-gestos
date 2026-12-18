@@ -40,15 +40,23 @@ button.addEventListener('click', async () => {
     const showLabel = createStageLabel(stage);
 
     button.hidden = true;
-    status.textContent = controller.hint;
+    // Unos segundos se avisa de qué detección se usa; luego, la ayuda del instrumento
+    const noticeUntil = performance.now() + 3000;
+    status.textContent = 'Detección ' + detect.kind + ' lista';
 
-    function loop() {
-      const hands = detect(video);
-      if (hands) {
-        const { label, highlight } = controller.update(hands, performance.now());
-        draw(hands, highlight);
-        showLabel(label);
-        status.textContent = hands.length ? controller.hint : 'Enseña las manos a la cámara';
+    async function loop() {
+      try {
+        const hands = await detect(video);
+        if (hands) {
+          const { label, highlight } = controller.update(hands, performance.now());
+          draw(hands, highlight);
+          showLabel(label);
+          if (performance.now() > noticeUntil) {
+            status.textContent = hands.length ? controller.hint : 'Enseña las manos a la cámara';
+          }
+        }
+      } catch (e) {
+        console.error(e);
       }
       requestAnimationFrame(loop);
     }
