@@ -44,9 +44,7 @@ export function createChordsController(instrument) {
 
       if (hit && instrument.hit) instrument.hit(getAudio(), hit);
 
-      // fx: lo que acaba de sonar, para que la escena lo anime
-      const fx = { strum: strum && chord ? strum : null, hit };
-      return { label: chord, highlight: left, fx };
+      return { label: chord, highlight: left };
     }
   };
 }

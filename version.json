@@ -1,5 +1,5 @@
 {
-  "version": "20261218-1425",
+  "version": "20261218-1510",
   "modules": [
     "camera.js",
     "hands.js",
@@ -21,11 +21,6 @@
     "instruments/guitar-chords.js",
     "instruments/registry.js",
     "controllers/chords-controller.js",
-    "controllers/index.js",
-    "hand-cutout.js",
-    "instruments/guitar-pose.js",
-    "instruments/guitar-strings.js",
-    "instruments/guitar-drawing.js",
-    "instruments/guitar-scene.js"
+    "controllers/index.js"
   ]
 }

@@ -1,7 +1,6 @@
 import { chordFrequencies } from './guitar-chords.js';
 import { strumChord } from '../strum.js';
 import { knock } from '../percussion.js';
-import { createGuitarScene } from './guitar-scene.js';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -14,8 +13,6 @@ export const guitar = {
   name: 'Guitarra española',
   icon: '🎸',
   control: 'chords',
-  // Dibujo de la guitarra pegado a las manos
-  createScene: createGuitarScene,
   // Acordes que elige la mano izquierda: 1, 2, 3 y 4 dedos
   chords: ['Am', 'G', 'F', 'E'],
 

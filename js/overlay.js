@@ -1,5 +1,3 @@
-import { createHandCutout } from './hand-cutout.js';
-
 const LINKS = [
   [0, 1], [1, 2], [2, 3], [3, 4],
   [0, 5], [5, 6], [6, 7], [7, 8],
@@ -14,13 +12,9 @@ const COLOR_HIGHLIGHT = '#4cd6a3';
 
 export function createOverlay(canvas, video) {
   const ctx = canvas.getContext('2d');
-  const cutHands = createHandCutout();
 
   // `highlight` es la mano que se pinta en verde (la que elige el acorde).
-  // `scene` (opcional) dibuja algo detrás de las manos, como la guitarra:
-  // scene.draw(ctx, ahora) devuelve true si ha dibujado. Entonces las manos
-  // reales se recortan del vídeo y se pintan encima.
-  return function draw(hands, highlight = null, scene = null, now = 0) {
+  return function draw(hands, highlight = null) {
     if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
@@ -29,11 +23,6 @@ export function createOverlay(canvas, video) {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const drawn = scene ? scene.draw(ctx, now) : false;
-    if (drawn) cutHands(ctx, video, hands, w, h);
-
-    // Con la guitarra, el esqueleto se ve tenue para no tapar las manos
-    ctx.globalAlpha = drawn ? 0.35 : 1;
     ctx.lineWidth = 3;
     ctx.fillStyle = '#ffffff';
 
@@ -51,6 +40,5 @@ export function createOverlay(canvas, video) {
         ctx.fill();
       }
     }
-    ctx.globalAlpha = 1;
   };
 }
