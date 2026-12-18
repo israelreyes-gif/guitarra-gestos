@@ -49,7 +49,14 @@ button.addEventListener('click', async () => {
       if (hands) {
         const now = performance.now();
         const { label, highlight, fx } = controller.update(hands, now);
-        if (scene) scene.update(hands, fx, label, video.videoWidth, video.videoHeight, now);
+        if (scene) {
+          try {
+            scene.update(hands, fx, label, video.videoWidth, video.videoHeight, now);
+          } catch (e) {
+            status.textContent = 'Error en la guitarra: ' + e.message;
+            scene = null;
+          }
+        }
         draw(hands, highlight, scene, now);
         showLabel(label);
         status.textContent = hands.length ? controller.hint : 'Enseña las manos a la cámara';

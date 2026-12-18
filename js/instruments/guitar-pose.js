@@ -4,6 +4,7 @@ const HOLD_MS = 300;   // tras perder una mano, la guitarra se queda así de tie
 const FADE_MS = 600;   // y luego se desvanece en este tiempo
 const SMOOTH = 0.35;   // suavizado de la posición (0 a 1; más = más pegada a la mano)
 const MIN_DIST = 0.12; // distancia mínima entre manos (en anchos de imagen)
+const DEFAULT_DIST = 0.35; // distancia entre manos si solo se ha visto una
 
 // Centro de la palma en píxeles
 function center(hand, w, h) {
@@ -25,31 +26,43 @@ function lerpAngle(a, b, t) {
 
 // Calcula dónde va la guitarra: el agujero queda en la mano derecha y el
 // mástil apunta hacia la izquierda. Devuelve { x, y, angle, dist, alpha } o
-// null si aún no se ha visto nunca. `dist` es la distancia entre manos.
+// null si aún no se ha visto ninguna mano. `dist` es la distancia entre manos.
 export function createGuitarPose() {
   let pose = null;
   let lastSeen = -Infinity;
 
   return function update(hands, w, h, now) {
     const { left, right } = splitHands(hands);
+    const L = left ? center(left, w, h) : null;
+    const R = right ? center(right, w, h) : null;
 
-    if (left && right) {
-      const L = center(left, w, h);
-      const R = center(right, w, h);
+    // Con las dos manos: posición, tamaño e inclinación salen de ellas.
+    // Con una sola: la guitarra se coloca a partir de ella y conserva el
+    // tamaño y la inclinación de antes (o unos valores normales la primera vez).
+    let target = null;
+    if (L && R) {
       const dist = Math.hypot(L.x - R.x, L.y - R.y);
-
       if (dist > MIN_DIST * w) {
-        const angle = Math.atan2(L.y - R.y, L.x - R.x);
-        pose = pose
-          ? {
-              x: pose.x + SMOOTH * (R.x - pose.x),
-              y: pose.y + SMOOTH * (R.y - pose.y),
-              angle: lerpAngle(pose.angle, angle, SMOOTH),
-              dist: pose.dist + SMOOTH * (dist - pose.dist)
-            }
-          : { x: R.x, y: R.y, angle, dist };
-        lastSeen = now;
+        target = { x: R.x, y: R.y, angle: Math.atan2(L.y - R.y, L.x - R.x), dist };
       }
+    } else if (L || R) {
+      const angle = pose ? pose.angle : 0;
+      const dist = pose ? pose.dist : DEFAULT_DIST * w;
+      target = R
+        ? { x: R.x, y: R.y, angle, dist }
+        : { x: L.x - Math.cos(angle) * dist, y: L.y - Math.sin(angle) * dist, angle, dist };
+    }
+
+    if (target) {
+      pose = pose
+        ? {
+            x: pose.x + SMOOTH * (target.x - pose.x),
+            y: pose.y + SMOOTH * (target.y - pose.y),
+            angle: lerpAngle(pose.angle, target.angle, SMOOTH),
+            dist: pose.dist + SMOOTH * (target.dist - pose.dist)
+          }
+        : target;
+      lastSeen = now;
     }
 
     if (!pose) return null;
