@@ -1,5 +1,5 @@
 import { pianoNote } from './piano-voice.js';
-import { midiToFreq } from './instruments/piano-chords.js';
+import { midiToFreq } from './piano-notes.js';
 import { getMaster } from './audio.js';
 
 // Toca varias notas MIDI de piano casi a la vez (de grave a aguda), con un

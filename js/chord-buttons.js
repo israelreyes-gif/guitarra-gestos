@@ -1,7 +1,7 @@
 // Botones de acorde de apoyo: tocar uno rasguea ese acorde, alternando
 // hacia abajo y hacia arriba. Sirven para probar sin cámara.
 // groups: lista de grupos de acordes; names: nombre de cada grupo.
-// onTap(acorde, dirección). Con { direction: false} no se habla de abajo/arriba
+// onTap(acorde, dirección, grupo, posición en el grupo). Con { direction: false} no se habla de abajo/arriba
 // (por ejemplo en la batería). Devuelve el panel (con .remove()).
 export function createChordButtons(root, groups, names, onTap, { direction: showDirection = true } = {}) {
   const panel = document.createElement('div');
@@ -26,17 +26,17 @@ export function createChordButtons(root, groups, names, onTap, { direction: show
     row.className = 'row';
     panel.appendChild(row);
 
-    for (const chord of chords) {
+    chords.forEach((chord, position) => {
       const button = document.createElement('button');
       button.textContent = chord;
       button.addEventListener('click', () => {
         const direction = down ? 'down' : 'up';
-        onTap(chord, direction);
+        onTap(chord, direction, g, position);
         info.textContent = chord + (showDirection ? (down ? ' ↓ hacia abajo' : ' ↑ hacia arriba') : '');
         down = !down;
       });
       row.appendChild(button);
-    }
+    });
   });
 
   panel.appendChild(info);

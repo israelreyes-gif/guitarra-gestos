@@ -1,31 +1,44 @@
-import { pianoChordNotes } from './piano-chords.js';
 import { playPianoNotes } from '../piano-play.js';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-// Instrumento: piano, con un acorde por dedo. Cada dedo que baja es una tecla.
-// Izquierda (con bajo): I, IV, V y vi de Do. Derecha (una octava más aguda,
-// sin bajo): los otros acordes de la tonalidad.
-// Orden de los dedos: índice, corazón, anular, meñique.
+// Instrumento: piano, una nota por dedo (escala de Do mayor). Cada dedo que
+// baja es una tecla. Dedos: 0 índice, 1 corazón, 2 anular, 3 meñique, 4 pulgar.
+// Cada lista va en el orden en que se ven en la mano: la izquierda del
+// meñique al pulgar y la derecha del pulgar al meñique, así la escala sube
+// de izquierda a derecha como en un teclado.
+const KEYS = {
+  left: [
+    { finger: 3, name: 'Do', midi: 60 },
+    { finger: 2, name: 'Re', midi: 62 },
+    { finger: 1, name: 'Mi', midi: 64 },
+    { finger: 0, name: 'Fa', midi: 65 },
+    { finger: 4, name: 'Sol', midi: 67 }
+  ],
+  right: [
+    { finger: 4, name: 'La', midi: 69 },
+    { finger: 0, name: 'Si', midi: 71 },
+    { finger: 1, name: 'Do', midi: 72 },
+    { finger: 2, name: 'Re', midi: 74 },
+    { finger: 3, name: 'Mi', midi: 76 }
+  ]
+};
+
 export const piano = {
   id: 'piano',
   name: 'Piano',
   icon: '🎹',
   control: 'fingers',
-  fingerChords: {
-    left: ['C', 'F', 'G', 'Am'],
-    right: ['Dm', 'Em', 'E', 'A']
-  },
+  fingerKeys: KEYS,
 
   // speed = tamaños de palma por segundo con los que baja el dedo
   playFinger(ctx, side, finger, { speed = 3 } = {}) {
-    const chord = this.fingerChords[side][finger];
-    const all = pianoChordNotes(chord);
-    const notes = side === 'left' ? all : all.slice(1).map((n) => n + 12);
-    const volume = clamp(0.05 + 0.008 * speed, 0.06, 0.12);
-    playPianoNotes(ctx, notes, volume, 0.008);
-    return chord;
+    const key = KEYS[side].find((k) => k.finger === finger);
+    if (!key) return null;
+    const volume = clamp(0.14 + 0.02 * speed, 0.16, 0.3);
+    playPianoNotes(ctx, [key.midi], volume, 0);
+    return key.name;
   }
 };

@@ -21,7 +21,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Modelo ligero de MediaPipe Hands para aguantar el movimiento rápido, con el estándar de respaldo (pendiente de probar en iPhone)
 - [x] 8 acordes: la altura de la mano izquierda elige el grupo (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
-- [x] Piano: cada dedo que baja toca un acorde, distintos en cada mano; pendiente de probar en iPhone
+- [x] Piano: cada dedo (pulgar incluido) toca una nota de la escala Do–Mi, una nota por dedo; pendiente de probar en iPhone
 - [x] Batería: golpear hacia abajo con cada mano; la zona de la pantalla elige el tambor; pendiente de probar en iPhone
 - [ ] Pulido y paso a Raspberry Pi
 
@@ -75,11 +75,11 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/instruments/registry.js` | Lista de instrumentos disponibles |
 | `js/instruments/guitar.js` | Instrumento guitarra española: acordes y cómo suena según el gesto |
 | `js/instruments/guitar-chords.js` | Afinación y posiciones de los acordes de la guitarra |
-| `js/instruments/piano-chords.js` | Notas (MIDI) de cada acorde del piano: bajo, tríada y octava de la tónica |
-| `js/piano-play.js` | Toca varias notas de piano casi a la vez con un pequeño arpegio y variación en cada nota |
-| `js/finger-press.js` | Detecta qué dedo pulsa una tecla en una mano: la punta baja respecto a su nudillo (4 dedos, sin pulgar) |
-| `js/instruments/piano.js` | Instrumento piano, con un acorde por dedo: izquierda C F G Am (con bajo), derecha Dm Em E A (una octava más aguda, sin bajo) |
-| `js/controllers/fingers-controller.js` | Control por dedos: reparte las manos, usa `finger-press.js` y toca el acorde del dedo |
+| `js/piano-notes.js` | Frecuencia de una nota MIDI |
+| `js/piano-play.js` | Toca una o varias notas de piano con un pequeño arpegio y variación en cada nota |
+| `js/finger-press.js` | Detecta qué dedo pulsa una tecla en una mano: la punta baja respecto a su nudillo (5 dedos, pulgar incluido) |
+| `js/instruments/piano.js` | Instrumento piano, una nota por dedo: izquierda Do Re Mi Fa Sol, derecha La Si Do Re Mi |
+| `js/controllers/fingers-controller.js` | Control por dedos: reparte las manos, usa `finger-press.js` y toca la nota del dedo |
 | `js/hit-detector.js` | Detecta el golpe de baqueta de una mano: baja rápido y frena; da dónde y con qué velocidad. Si la imagen se pone borrosa y se pierde la mano a mitad de golpe, también lo cuenta |
 | `js/pad-zone.js` | Qué zona de una cuadrícula contiene un punto de la pantalla |
 | `js/drum-voices.js` | Sonidos de batería por síntesis: bombo, caja, tom, charles, crash y ride |
@@ -139,12 +139,13 @@ Con la mano moviéndose deprisa la imagen sale borrosa y el modelo estándar pie
 
 ## Piano
 
-- Se elige arriba (**Piano**). Cada dedo que baja, como pulsar una tecla, toca su acorde. Orden: índice, corazón, anular, meñique.
-- Mano izquierda: C, F, G, Am (con bajo). Mano derecha: Dm, Em, E, A (una octava más aguda, sin bajo).
-- Detección (`finger-press.js`): la punta del dedo baja en la imagen respecto a su nudillo, medido en tamaños de palma. Cuenta como pulsación al bajar 0,2 y hay que subir hasta 0,08 para pulsar otra vez. Sirve con la mano en horizontal (dedos hacia la cámara) y con la mano de cara a la cámara (al doblar el dedo).
+- Se elige arriba (**Piano**). Cada dedo que baja, como pulsar una tecla, toca una nota. Los diez dedos forman la escala de Do mayor, de izquierda a derecha como un teclado.
+- Mano izquierda (del meñique al pulgar): Do, Re, Mi, Fa, Sol. Mano derecha (del pulgar al meñique): La, Si, Do, Re, Mi (más agudos).
+- Detección (`finger-press.js`): la punta del dedo baja en la imagen respecto a su nudillo, medido en tamaños de palma. Índice, corazón, anular y meñique cuentan al bajar 0,2 (hay que subir hasta 0,08 para pulsar otra vez). Sirve con la mano en horizontal (dedos hacia la cámara) y con la mano de cara a la cámara (al doblar el dedo).
+- **Pulgar**: es más corto y baja menos, así que cuenta al bajar 0,15 (sube hasta 0,06). Se mide respecto a la línea de los nudillos, para que girar la mano en la imagen no cuente como pulsación. Pendiente de probar con una mano real: los datos de las pruebas son simulados.
 - La posición de reposo de cada dedo se adapta despacio. Si bajan los cuatro dedos a la vez (la mano se mueve o se inclina), no cuenta como pulsación.
-- Más rápido al bajar = más fuerte. El pulgar no se usa.
-- Probado con 300 pulsaciones simuladas (tamaños, posiciones, reposos y ruido distintos): todas bien, y 0 falsas en 800 movimientos que no deben sonar.
+- Más rápido al bajar = más fuerte. Una nota suelta suena a un volumen parecido al del acorde antiguo.
+- Probado con 500 pulsaciones simuladas (100 por dedo; tamaños, posiciones, giros de la mano, reposos y ruido distintos): 499 bien (el fallo fue un pulgar con poca bajada a 15 fotogramas por segundo) y 0 falsas en 1.400 movimientos que no deben sonar (mano quieta, bajar toda la mano, deriva lenta, subir, giro rápido y lento, mover la mano). Con la app entera y manos simuladas, los diez dedos tocan la nota correcta.
 
 ## Batería
 
