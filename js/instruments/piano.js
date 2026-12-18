@@ -1,6 +1,5 @@
-import { pianoChordNotes, midiToFreq, PIANO_GROUPS } from './piano-chords.js';
-import { pianoNote } from '../piano-voice.js';
-import { getMaster } from '../audio.js';
+import { pianoChordNotes, PIANO_GROUPS } from './piano-chords.js';
+import { playPianoNotes } from '../piano-play.js';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -23,13 +22,6 @@ export const piano = {
     const notes = down ? pianoChordNotes(chord) : pianoChordNotes(chord).slice(1).reverse();
     const volume = clamp(0.045 + 0.02 * speed, 0.06, 0.12) * (down ? 1 : 0.7);
     const roll = clamp(0.02 - 0.004 * speed, 0.006, 0.016);
-    const start = ctx.currentTime + 0.02;
-    const dest = getMaster();
-
-    notes.forEach((note, i) => {
-      const jitter = (Math.random() - 0.5) * 0.004;
-      const accent = 1 + (Math.random() - 0.5) * 0.16;
-      pianoNote(ctx, dest, midiToFreq(note), start + Math.max(0, i * roll + jitter), volume * accent);
-    });
+    playPianoNotes(ctx, notes, volume, roll);
   }
 };
