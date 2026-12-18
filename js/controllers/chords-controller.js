@@ -1,4 +1,5 @@
 import { splitHands } from '../zones.js';
+import { createHeightZone } from '../hand-height.js';
 import { createChordPicker } from '../chord-picker.js';
 import { createRightHand } from '../right-hand.js';
 import { countFingers } from '../fingers.js';
@@ -7,20 +8,28 @@ import { getAudio } from '../audio.js';
 
 // Control por acordes: la mano izquierda elige el acorde con los dedos y la
 // derecha lo toca con un rasgueo. Sirve para cualquier instrumento con
-// `chords` y `play(ctx, acorde, { direction, speed })`.
+// `chordGroups` (o `chords`, un solo grupo) y `play(ctx, acorde, { direction, speed })`.
+// Si hay varios grupos, la altura de la mano izquierda elige el grupo.
 export function createChordsController(instrument) {
-  const pick = createChordPicker(instrument.chords);
+  const groups = instrument.chordGroups || [instrument.chords];
+  const names = instrument.chordGroupNames || groups.map((g, i) => 'Grupo ' + (i + 1));
+  const pick = createChordPicker(groups);
+  const heightOf = createHeightZone();
   const readRight = createRightHand();
   let panel = null;
 
-  const fingers = instrument.chords.map((c, i) => i + 1 + '=' + c).join(' ');
+  const fingers = groups.map((g) => g.map((c, i) => i + 1 + '=' + c).join(' '));
+  const arrows = groups.length > 1 ? ['▲', '▼'] : [''];
 
   return {
-    hint: 'Izquierda: ' + fingers + ' dedos, puño = silencio · Derecha: rasguea abierta, golpe con puño',
+    hint:
+      'Izquierda (dedos) ' +
+      fingers.map((f, i) => arrows[i] + ' ' + f).join(' · ') +
+      ' · puño = silencio · Derecha: rasguea abierta, golpe con puño',
 
     // Crea los botones de apoyo
     mount(root) {
-      panel = createChordButtons(root, instrument.chords, (chord, direction) => {
+      panel = createChordButtons(root, groups, names, (chord, direction) => {
         instrument.play(getAudio(), chord, { direction });
       });
     },
@@ -35,7 +44,8 @@ export function createChordsController(instrument) {
     update(hands, now) {
       const { left, right } = splitHands(hands);
 
-      const { chord } = pick(left);
+      const zone = heightOf(left);
+      const { chord } = pick(left, zone);
       const rightFist = !!right && countFingers(right) === 0;
       const { strum, hit } = readRight(right, rightFist, now);
       if (strum && chord) {
@@ -44,7 +54,8 @@ export function createChordsController(instrument) {
 
       if (hit && instrument.hit) instrument.hit(getAudio(), hit);
 
-      return { label: chord, highlight: left };
+      // Con varios grupos, una flecha delante del acorde dice cuál está activo
+      return { label: (arrows[zone] ? arrows[zone] + ' ' : '') + (chord || '–'), highlight: left };
     }
   };
 }

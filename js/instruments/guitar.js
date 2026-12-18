@@ -13,8 +13,13 @@ export const guitar = {
   name: 'Guitarra española',
   icon: '🎸',
   control: 'chords',
-  // Acordes que elige la mano izquierda: 1, 2, 3 y 4 dedos
-  chords: ['Am', 'G', 'F', 'E'],
+  // Acordes que elige la mano izquierda: 1, 2, 3 y 4 dedos. Con la mano
+  // arriba suena el primer grupo y con la mano abajo el segundo.
+  chordGroups: [
+    ['Am', 'G', 'F', 'E'],
+    ['C', 'D', 'Em', 'A']
+  ],
+  chordGroupNames: ['Mano alta', 'Mano baja'],
 
   // speed = velocidad del gesto (pantallas por segundo). Más rápido suena
   // más fuerte y con las cuerdas más seguidas.

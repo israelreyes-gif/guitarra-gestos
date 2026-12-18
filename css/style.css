@@ -137,3 +137,13 @@ body {
   background: #e8a33d;
   color: #111;
 }
+
+#chords p.group {
+  margin: 4px 0 2px;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+#chords button {
+  padding: 10px 20px;
+}

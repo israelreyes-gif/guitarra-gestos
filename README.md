@@ -18,6 +18,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
 - [x] Golpe de guitarra: puño derecho que baja rápido, sonido de madera y cuerdas más realistas (pendiente de probar en iPhone)
 - [x] Detección de manos más sensible: zona cuadrada en vídeo vertical y confianza 0,2 (pendiente de probar en iPhone)
+- [x] 8 acordes: la altura de la mano izquierda elige el grupo (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -26,12 +27,16 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 ## Controles de la guitarra
 
 - **Mano izquierda** = la que aparece en el lado izquierdo de la pantalla (el vídeo está en espejo). Se dibuja en verde.
-- **Dedos levantados** (el pulgar no cuenta): 1 = Am, 2 = G, 3 = F, 4 = E. Puño = silencia el acorde (cuerdas apagadas con la mano).
+- **Altura de la mano izquierda** (▲ alta / ▼ baja) elige el grupo de acordes, y **los dedos levantados** (el pulgar no cuenta) el acorde dentro del grupo:
+  - ▲ Mano alta: 1 = Am, 2 = G, 3 = F, 4 = E (cadencia andaluza, flamenco).
+  - ▼ Mano baja: 1 = C, 2 = D, 3 = Em, 4 = A (con G y Am, los acordes más usados en canciones).
+  - La raya está al 55 % de la altura de la imagen, con 4 % de margen para que no salte (`hand-height.js`).
+  - Puño = silencia el acorde (cuerdas apagadas con la mano).
 - **Mano derecha**: un movimiento rápido hacia abajo o hacia arriba es un rasgueo. Cuanto más rápido, más fuerte suena y más seguidas suenan las cuerdas.
 - **Golpe flamenco:** con la **derecha cerrada en puño**, bájala rápido como golpeando la tapa. Con la derecha abierta, el mismo movimiento rasguea. Se pueden encadenar golpe y rasgueo.
-- El acorde activo se ve en grande sobre el vídeo. Si deja de verse la mano izquierda, se mantiene el último acorde.
+- El acorde activo se ve en grande sobre el vídeo, con una flecha ▲ o ▼ que indica el grupo. Si deja de verse la mano izquierda, se mantiene el último acorde.
 - Para cambiar de acorde hay que ver lo mismo 4 fotogramas seguidos (evita parpadeos).
-- Los botones Am, G, F, E de abajo rasguean a mano (apoyo y pruebas sin cámara).
+- Los botones de abajo (dos filas, una por grupo) rasguean a mano (apoyo y pruebas sin cámara).
 
 ## Arquitectura: instrumentos y controles
 
@@ -71,7 +76,8 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/controllers/chords-controller.js` | Control por acordes: izquierda elige, derecha rasguea |
 | `js/zones.js` | Decide cuál es la mano izquierda y cuál la derecha según su posición |
 | `js/fingers.js` | Cuenta los dedos levantados de una mano (0 a 4, sin pulgar) |
-| `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas; avisa si hay puño |
+| `js/chord-picker.js` | Convierte dedos en acorde dentro del grupo activo, con antiparpadeo de 4 fotogramas |
+| `js/hand-height.js` | Mano alta o baja, con margen para que no salte |
 | `js/right-hand.js` | Mano derecha: abierta = rasgueo, puño que baja = golpe (detectores separados) |
 | `js/percussion.js` | Sonido del golpe: 5 resonancias de la madera que se apagan rápido + ataque de uña |
 | `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
@@ -85,7 +91,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 
 - Cada cuerda es un trozo de ruido suavizado que se realimenta y se promedia (Karplus-Strong), con un filtro paso bajo a 3200 Hz para el timbre cálido del nailon.
 - Se genera en el momento, sin grabaciones. El periodo entero se corrige con la velocidad de reproducción para que cada nota quede afinada.
-- Acordes (cuerda 6ª a 1ª): Am `x02210`, G `320003`, F `133211`, E `022100`.
+- Acordes (cuerda 6ª a 1ª): Am `x02210`, G `320003`, F `133211`, E `022100`, C `x32010`, D `xx0232`, Em `022000`, A `x02220`.
 - En iPhone el sonido solo arranca tras tocar la pantalla, y el interruptor de modo silencio lo puede cortar.
 
 ## Detección de manos
