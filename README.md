@@ -21,7 +21,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] 8 acordes: la altura de la mano izquierda elige el grupo (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [x] Piano: cada dedo que baja toca un acorde, distintos en cada mano; pendiente de probar en iPhone
-- [ ] Fase siguiente: batería (control por zonas de la pantalla)
+- [x] Batería: golpear hacia abajo con cada mano; la zona de la pantalla elige el tambor; pendiente de probar en iPhone
 - [ ] Pulido y paso a Raspberry Pi
 
 ## Controles de la guitarra
@@ -49,7 +49,7 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 ### Cómo añadir un instrumento
 
 1. Si es de acordes (ukelele): crear `js/instruments/ukelele.js` con `control: 'chords'`, sus `chords` y su `play`. Añadirlo a `js/instruments/registry.js` y al `version.json`.
-2. Si necesita otro tipo de control (batería por zonas): crear `js/controllers/pads-controller.js`, añadirlo al mapa de `js/controllers/index.js` y usar `control: 'pads'` en el instrumento.
+2. Si necesita otro tipo de control: crear su fichero en `js/controllers/`, añadirlo al mapa de `js/controllers/index.js` y poner ese tipo en `control` del instrumento. Ya existen `chords` (guitarra), `fingers` (piano) y `pads` (batería: instrumentos con `pads` y `hit(ctx, id, { speed })`).
 
 ## Estructura
 
@@ -77,6 +77,12 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/finger-press.js` | Detecta qué dedo pulsa una tecla en una mano: la punta baja respecto a su nudillo (4 dedos, sin pulgar) |
 | `js/instruments/piano.js` | Instrumento piano, con un acorde por dedo: izquierda C F G Am (con bajo), derecha Dm Em E A (una octava más aguda, sin bajo) |
 | `js/controllers/fingers-controller.js` | Control por dedos: reparte las manos, usa `finger-press.js` y toca el acorde del dedo |
+| `js/hit-detector.js` | Detecta el golpe de baqueta de una mano: baja rápido y frena; da dónde y con qué velocidad. Si la imagen se pone borrosa y se pierde la mano a mitad de golpe, también lo cuenta |
+| `js/pad-zone.js` | Qué zona de una cuadrícula contiene un punto de la pantalla |
+| `js/drum-voices.js` | Sonidos de batería por síntesis: bombo, caja, tom, charles, crash y ride |
+| `js/pad-grid.js` | Cuadrícula de zonas con nombre sobre el vídeo, ajustada al rectángulo real de la imagen; ilumina la zona golpeada |
+| `js/instruments/drums.js` | Instrumento batería: 2 filas × 3 columnas |
+| `js/controllers/pads-controller.js` | Control por zonas: cada mano golpea y suena el tambor de la zona donde frena |
 | `js/piano-voice.js` | Sonido de una nota de piano por síntesis: 4 a 8 parciales algo desafinados, dos cuerdas en el fundamental, golpe de martillo y más brillo cuanto más fuerte |
 | `js/controllers/index.js` | Elige el control según el tipo de instrumento |
 | `js/controllers/chords-controller.js` | Control por acordes: izquierda elige, derecha rasguea |
@@ -118,6 +124,16 @@ El detector de MediaPipe reduce la imagen a un cuadrado pequeño. Lo que cuenta 
 - La posición de reposo de cada dedo se adapta despacio. Si bajan los cuatro dedos a la vez (la mano se mueve o se inclina), no cuenta como pulsación.
 - Más rápido al bajar = más fuerte. El pulgar no se usa.
 - Probado con 300 pulsaciones simuladas (tamaños, posiciones, reposos y ruido distintos): todas bien, y 0 falsas en 800 movimientos que no deben sonar.
+
+## Batería
+
+- Se elige arriba (**Batería**). Cada mano baja rápido, como con una baqueta, y suena el tambor de la zona de la pantalla donde la mano frena. Las dos manos pueden golpear a la vez.
+- Zonas (pantalla en espejo, como te ves): arriba Charles, Crash, Ride; abajo Caja, Tom, Bombo. La raya entre filas está a media altura de la imagen; `pad-zone.js` y `drums.js` definen la cuadrícula.
+- La cuadrícula se pinta sobre el vídeo y la zona golpeada se ilumina. Hay 6 botones de apoyo para oír cada tambor sin cámara.
+- Detección (`hit-detector.js`): empieza cuando la mano baja a más de 1 pantalla por segundo y el golpe cae cuando frena o rebota (punto más bajo de la bajada). Más rápido = más fuerte. Un movimiento más lento que eso no cuenta.
+- Si se pierde la mano a mitad del golpe (imagen borrosa), se cuenta igualmente si bajó al menos 0,1 de la altura de la imagen.
+- Los sonidos (`drum-voices.js`) se generan por código: bombo (seno que baja de 160 a 48 Hz), caja (dos tonos y ruido), tom, y charles, crash y ride con 6 ondas cuadradas desafinadas más ruido.
+- Probado con 400 golpes simulados (velocidades, bajadas, sitios y fps distintos): 393 bien; los 7 restantes eran bajadas más lentas que el umbral. La zona fue correcta salvo golpes justo en la raya entre filas. 0 golpes falsos en 1000 movimientos que no deben sonar.
 
 ## Rasgueo
 

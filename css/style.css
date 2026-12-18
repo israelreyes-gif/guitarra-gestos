@@ -147,3 +147,26 @@ body {
 #chords button {
   padding: 10px 20px;
 }
+
+/* Cuadrícula de la batería sobre el vídeo */
+.pad-grid {
+  position: absolute;
+  display: grid;
+  pointer-events: none;
+}
+
+.pad-grid .pad {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.pad-grid .pad.hit {
+  background: rgba(76, 214, 163, 0.4);
+}

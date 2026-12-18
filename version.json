@@ -1,5 +1,5 @@
 {
-  "version": "20261218-1900",
+  "version": "20261218-1930",
   "modules": [
     "camera.js",
     "hands.js",
@@ -19,6 +19,10 @@
     "piano-voice.js",
     "piano-play.js",
     "finger-press.js",
+    "hit-detector.js",
+    "pad-zone.js",
+    "drum-voices.js",
+    "pad-grid.js",
     "chord-buttons.js",
     "instrument-selector.js",
     "lock-gestures.js",
@@ -26,9 +30,11 @@
     "instruments/guitar-chords.js",
     "instruments/piano.js",
     "instruments/piano-chords.js",
+    "instruments/drums.js",
     "instruments/registry.js",
     "controllers/chords-controller.js",
     "controllers/fingers-controller.js",
+    "controllers/pads-controller.js",
     "controllers/index.js"
   ]
 }
