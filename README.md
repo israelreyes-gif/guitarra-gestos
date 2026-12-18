@@ -16,7 +16,7 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 - [x] Paso 5: rasgueo con la mano derecha, con fuerza y velocidad según el gesto (pendiente de probar en iPhone)
 - [x] Pantalla fija: sin scroll, rebote, zoom ni pellizco (pendiente de probar en iPhone)
 - [x] Rasgueo robusto cuando la cámara pierde la mano por un movimiento rápido (pendiente de probar en iPhone)
-- [x] Golpe de guitarra: puño izquierdo que baja rápido (pendiente de probar en iPhone)
+- [x] Golpe de guitarra: puño derecho que baja rápido, sonido de madera y cuerdas más realistas (pendiente de probar en iPhone)
 - [ ] Fase siguiente: ukelele
 - [ ] Fase siguiente: piano (modo acordes y, más adelante, teclado libre)
 - [ ] Fase siguiente: batería (control por zonas de la pantalla)
@@ -25,9 +25,9 @@ Todo corre en local, sin API ni gasto de tokens. Primero se prueba en el navegad
 ## Controles de la guitarra
 
 - **Mano izquierda** = la que aparece en el lado izquierdo de la pantalla (el vídeo está en espejo). Se dibuja en verde.
-- **Dedos levantados** (el pulgar no cuenta): 1 = Am, 2 = G, 3 = F, 4 = E. Puño = no cambia el acorde (sirve para dar el golpe).
+- **Dedos levantados** (el pulgar no cuenta): 1 = Am, 2 = G, 3 = F, 4 = E. Puño = silencia el acorde (cuerdas apagadas con la mano).
 - **Mano derecha**: un movimiento rápido hacia abajo o hacia arriba es un rasgueo. Cuanto más rápido, más fuerte suena y más seguidas suenan las cuerdas.
-- **Golpe:** cierra la mano izquierda en puño y bájala rápido, como golpear la tapa. Mantiene el último acorde, así que puedes seguir rasgueando con la derecha. Al abrir la mano vuelve a elegir acorde.
+- **Golpe flamenco:** con la **derecha cerrada en puño**, bájala rápido como golpeando la tapa. Con la derecha abierta, el mismo movimiento rasguea. Se pueden encadenar golpe y rasgueo.
 - El acorde activo se ve en grande sobre el vídeo. Si deja de verse la mano izquierda, se mantiene el último acorde.
 - Para cambiar de acorde hay que ver lo mismo 4 fotogramas seguidos (evita parpadeos).
 - Los botones Am, G, F, E de abajo rasguean a mano (apoyo y pruebas sin cámara).
@@ -70,8 +70,8 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 | `js/zones.js` | Decide cuál es la mano izquierda y cuál la derecha según su posición |
 | `js/fingers.js` | Cuenta los dedos levantados de una mano (0 a 4, sin pulgar) |
 | `js/chord-picker.js` | Convierte dedos en acorde, con antiparpadeo de 4 fotogramas; avisa si hay puño |
-| `js/hit-detector.js` | Detecta el golpe: mano en puño que baja rápido |
-| `js/percussion.js` | Sonido del golpe sobre la tapa (thump grave + chasquido) |
+| `js/right-hand.js` | Mano derecha: abierta = rasgueo, puño que baja = golpe (detectores separados) |
+| `js/percussion.js` | Sonido del golpe: 5 resonancias de la madera que se apagan rápido + ataque de uña |
 | `js/strum-detector.js` | Detecta rasgueos: movimiento rápido de la mano arriba o abajo |
 | `js/chord-buttons.js` | Botones de acorde de apoyo |
 | `js/lock-gestures.js` | Bloquea scroll, rebote, zoom, pellizco, doble toque y menú de pulsación larga |
@@ -92,7 +92,14 @@ La app separa **qué instrumento suena** de **cómo se controla**:
 
 ## Golpe
 
-`hit-detector.js` reutiliza el detector de rasgueo, pero solo cuenta mientras la mano izquierda está en puño y solo hacia abajo; al abrir la mano se reinicia. El sonido (`percussion.js`) se sintetiza: un seno que cae de 170 a 55 Hz (cuerpo) más 45 ms de ruido filtrado a 1500 Hz (chasquido). La fuerza depende de la velocidad. Un instrumento sin método `hit` simplemente no suena al golpear. Si salta sin querer al cerrar el puño, se sube el umbral en `strum-detector.js` o se añade un umbral propio.
+`right-hand.js` mira si la mano derecha está en puño (0 dedos). Abierta, usa el detector de rasgueo; en puño, otro detector independiente que solo cuenta movimientos hacia abajo. Cada detector se reinicia al cambiar la forma de la mano, para no contar el gesto de abrir o cerrar.
+
+El sonido (`percussion.js`) es síntesis de modos: cinco resonancias (98, 190, 290, 440 y 690 Hz) con caída de tono inicial y duraciones de 160 a 50 ms, más 30 ms de ruido brillante a 2400 Hz para el ataque. La fuerza depende de la velocidad.
+
+## Realismo del sonido
+
+- **Caja:** en `audio.js` todo el sonido pasa por tres filtros que refuerzan las resonancias de la caja (105, 215 y 480 Hz).
+- **Rasgueo** (`strum.js`): hacia abajo suenan las 6 cuerdas con los bajos algo más fuertes; hacia arriba solo las 4 agudas y un 30 % más suave. Cada cuerda varía un poco en tiempo y fuerza para que nunca suene igual.
 
 ### Cuando la cámara pierde la mano
 

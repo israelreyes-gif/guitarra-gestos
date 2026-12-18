@@ -28,6 +28,6 @@ export const guitar = {
 
   // Golpe sobre la tapa; más rápido = más fuerte
   hit(ctx, { speed = 2 } = {}) {
-    knock(ctx, clamp(0.3 + 0.1 * speed, 0.35, 0.9));
+    knock(ctx, clamp(0.5 + 0.12 * speed, 0.6, 1.2));
   }
 };
